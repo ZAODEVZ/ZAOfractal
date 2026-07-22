@@ -52,7 +52,7 @@ Everything marked "verified on-chain" was read directly from Optimism mainnet th
 One new token that is BOTH reward and vote weight. Components:
 
 1. **`Respect` token (new).** Soulbound ERC-20 implementing `IRespect`. Non-transferable via `_update`. Mint/burn only by an authorized minter (the forked OREC + optionally a genesis minter used once then renounced). No checkpointing, no delegation. Balance = a member's current fungible Respect = their live vote weight.
-2. **`Orec` (forked).** Fork of Optimystics OREC, in-house, GPL-3.0. Reads the new token via `IRespect`. Keeps the vote/veto/execute mechanics and the passing rule. Owns its params (voteLen, vetoLen, minWeight, and optionally a REAL `_maxVoteWeight` cap if we want to flatten power - open decision). Mint authority over the token so weekly awards mint through governance.
+2. **Existing OREC - unchanged (DECISION: no fork).** Keep the live OREC `0xcB05...` exactly as-is. The new token becomes its `respectContract` via one governance proposal (`setRespectContract`). This is the lowest-risk path: nothing about the vote/veto/execute mechanics changes, there is no OREC code to audit, and everyone still gets enfranchised because OREC now reads the new (seeded) token for weight. Tradeoff accepted: OREC keeps its current params (72h/72h, minWeight 1000, no real weight cap) - we do not gain the cap lever here. Mint authority over the new token is granted to OREC (and/or a genesis minter used once), so weekly awards still mint through governance.
 3. **Frontend.** The /fractals voting + dashboard UI pointed at the new stack, cleaner presentation; shows the shadow system during the parallel run.
 4. **Seed pipeline.** A deterministic, reviewable script that reads the source of truth (section 4), computes each member's corrected lifetime Respect, and produces the genesis mint list. Output is verifiable against the source before any mint.
 
@@ -96,18 +96,17 @@ NOTE: parallel-run proves determinism (same input -> same output). It does not p
 
 ## 7. Open decisions
 
-1. Real `_maxVoteWeight` cap - flatten whale power, or keep 1:1 (today it is effectively uncapped)?
-2. Fork the OREC contract itself, or keep the existing OREC and only swap the token (simpler cutover via `setRespectContract`)? "Bring it in-house" implies forking OREC too, but token-swap-only is a lower-risk first step.
-3. Mint-mid-proposal policy: since weight is live, minting Respect during an active vote changes power mid-window. Freeze mints during active proposals, or accept it?
-4. Repo + tooling location: fresh Foundry repo (recommended) - name/owner.
-5. Audit firm + budget.
+1. ~~Fork OREC vs token-swap-only~~ RESOLVED: **token-swap-only.** Keep the existing OREC; only build + swap in the new token. No weight-cap lever (OREC keeps its params), which is an accepted tradeoff.
+2. Mint-mid-proposal policy: since weight is live, minting Respect during an active vote changes power mid-window. Freeze mints during active proposals, or accept it?
+3. Repo + tooling location: fresh Foundry repo (recommended) - name/owner.
+4. Audit firm + budget.
 
 ---
 
 ## 8. Build order (each its own plan)
 
 1. New `Respect` token (foundation) - Foundry + OZ 5, soulbound, IRespect, tested + fuzzed. START HERE: this sub-project gets its own detailed implementation plan first; the rest follow once it is built and reviewed.
-2. Forked `Orec` (reads the token) - or token-swap-only, per decision #2.
-3. Seed pipeline (needs ZAOOS data) - deterministic allocation + verification.
-4. Frontend cleanup.
-5. Parallel-run + cutover tooling.
+2. Seed pipeline (needs ZAOOS data) - deterministic allocation + verification.
+3. Frontend cleanup.
+4. Parallel-run + the single `setRespectContract` cutover proposal on the existing OREC.
+(No OREC fork - decision resolved.)
