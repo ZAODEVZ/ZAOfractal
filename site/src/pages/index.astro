@@ -117,10 +117,16 @@ const asOf = summary
       <table>
         <tbody>
           <tr><td><strong>Respect given out since Sept 2025</strong></td><td>{fmt(summary.zor.respectMinted)} points in {fmt(summary.zor.awards)} awards</td></tr>
-          <tr><td><strong>People holding that Respect</strong></td><td>{fmt(summary.zor.holders)}</td></tr>
+          <tr><td><strong>ZOR wallets counted</strong></td><td>{fmt(summary.zor.holders)}</td></tr>
           <tr><td><strong>Earlier Respect, 2024 to 2025</strong></td><td>{fmt(summary.og.totalSupply)} points held by {fmt(summary.og.holders)} wallets</td></tr>
         </tbody>
       </table>
+      <p class="muted">
+        ZOR awards count each mint of a nonzero award token ID; points sum the
+        award denominations. Wallets include indexed holders and every address
+        that received a token, with balances checked on Optimism. Earlier Respect
+        uses the OG token's onchain total supply and indexed holder list.
+      </p>
     </>
   )}
 

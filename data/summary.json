@@ -1,6 +1,6 @@
 {
-  "pulledAt": "2026-11-07T22:27:50.957Z",
-  "latestBlock": 159245846,
+  "pulledAt": "2026-11-29T23:10:28.380Z",
+  "latestBlock": 160197525,
   "chainId": 10,
   "sources": {
     "blockscout": "https://optimism.blockscout.com/api/v2",
@@ -13,17 +13,17 @@
     "HATS": "0x3bc1A0Ad72417f2d411118085256fC53CBdDd137"
   },
   "zor": {
-    "holders": 78,
-    "awards": 377,
-    "periodsRecorded": 50,
+    "holders": 80,
+    "awards": 389,
+    "periodsRecorded": 52,
     "firstPeriod": 0,
-    "latestPeriod": 120,
+    "latestPeriod": 122,
     "firstAward": "2025-09-25T06:29:11.000000Z",
-    "latestAward": "2026-11-02T12:30:49.000000Z",
+    "latestAward": "2026-11-23T23:11:31.000000Z",
     "burns": 28,
-    "respectMinted": 21256,
+    "respectMinted": 21994,
     "respectBurned": 848,
-    "respectHeld": 20408,
+    "respectHeld": 21146,
     "reconciliationResidual": 0
   },
   "og": {
