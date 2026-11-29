@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import { getCollection } from 'astro:content';
 import { currentFractalWeek } from '../lib/week';
+import fs from 'node:fs/promises';
+import path from 'node:path';
 
 const reference = await getCollection('reference');
 const research = await getCollection('research');
@@ -12,6 +14,25 @@ const refCount = reference.length;
 const resCount = research.length;
 const wpCount = whitepaper.length;
 const weekNumber = currentFractalWeek();
+
+// Public onchain totals, read at build time from data/summary.json (written by
+// scripts/pull-data.mjs), the same way runs.astro reads data/runs.json. Counts
+// only, no names or wallets. If the file is missing the block is left out.
+interface Summary {
+  pulledAt: string;
+  zor: { holders: number; awards: number; respectMinted: number };
+  og: { holders: number; totalSupply: number };
+}
+let summary: Summary | null = null;
+try {
+  summary = JSON.parse(await fs.readFile(path.resolve('../data/summary.json'), 'utf-8'));
+} catch (e) {
+  summary = null;
+}
+const fmt = (n: number) => n.toLocaleString('en-US');
+const asOf = summary
+  ? new Date(summary.pulledAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : '';
 ---
 <BaseLayout title="ZAOfractal" description="ZAO Fractal is the weekly meeting of The ZAO, a music community. Every Monday at 6pm EST members share what they did, rank each other, and earn Respect.">
   <Hero weekNumber={weekNumber} />
@@ -89,6 +110,20 @@ const weekNumber = currentFractalWeek();
     </tbody>
   </table>
 
+  {summary && (
+    <>
+      <h2 id="by-the-numbers">By the numbers</h2>
+      <p class="muted">Counted from the public Optimism record, as of {asOf}.</p>
+      <table>
+        <tbody>
+          <tr><td><strong>Respect given out since Sept 2025</strong></td><td>{fmt(summary.zor.respectMinted)} points in {fmt(summary.zor.awards)} awards</td></tr>
+          <tr><td><strong>People holding that Respect</strong></td><td>{fmt(summary.zor.holders)}</td></tr>
+          <tr><td><strong>Earlier Respect, 2024 to 2025</strong></td><td>{fmt(summary.og.totalSupply)} points held by {fmt(summary.og.holders)} wallets</td></tr>
+        </tbody>
+      </table>
+    </>
+  )}
+
   <div class="members-only">
     <h2>For members: contracts and tools</h2>
     <table>
@@ -99,6 +134,7 @@ const weekNumber = currentFractalWeek();
         <tr><td><strong>ZOR Respect (ERC-1155, fractals 74+)</strong></td><td><code>0x9885CCeEf7E8371Bf8d6f2413723D25917E7445c</code></td></tr>
         <tr><td><strong>Submission UI</strong></td><td><a href="https://zao.frapps.xyz/submitBreakout">zao.frapps.xyz/submitBreakout</a></td></tr>
         <tr><td><strong>OREC transactions</strong></td><td>Live count at <a href="https://zao.frapps.xyz">zao.frapps.xyz</a></td></tr>
+        <tr><td><strong>Run ledger</strong></td><td>Every onchain period, with its awards and transactions: <a href="/runs">/runs</a></td></tr>
       </tbody>
     </table>
 
