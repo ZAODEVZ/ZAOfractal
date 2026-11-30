@@ -23,7 +23,8 @@ const {
 } = Astro.props;
 // Newcomers get a short, simple site; ZAO members see everything. Not secrecy:
 // the content is public in the repo. See components/MemberGate.astro.
-const PUBLIC_PATHS = ['/', '/404', '/privacy'];
+// /runs, /ranks and /votes are public (Zaal, 30 Nov 2026): no member-view gate, wallets shown shortened.
+const PUBLIC_PATHS = ['/', '/404', '/privacy', '/runs', '/ranks', '/votes'];
 const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const membersOnly = membersOnlyProp ?? !PUBLIC_PATHS.includes(pagePath);
 const fullTitle = title === 'ZAOfractal' ? title : `${title} - ZAOfractal`;
