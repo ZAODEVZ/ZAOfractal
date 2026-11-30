@@ -17,3 +17,5 @@ Read-only review of the current `site/src` code before implementation.
 | 11 | Whitepaper row | PARTLY | `src/pages/index.astro:169-177` links a Whitepaper card, but it sits inside the `members-only` block opened at `:133`, so it is not a public home-page row. |
 | 12 | Reference rows | PARTLY | `src/pages/index.astro:147-189` provides Reference and Resources cards, but both are in the `members-only` block opened at `:133`; there are no public reference rows. |
 | 13 | Collapsed contracts block with short addresses and copy buttons | PARTLY | `src/pages/index.astro:133-145` has a contracts/tools section, but it is not collapsed and shows full contract addresses without copy buttons. |
+
+Note: paths in this table are relative to site/ unless they start with data/ or scripts/. Line numbers refer to the baseline commit 7d67de4 (main after #72), not to this branch.
