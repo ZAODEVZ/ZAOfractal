@@ -19,7 +19,7 @@ const short = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)
 <BaseLayout membersOnly={false} title="Votes" description="Recent public votes on the OREC governance contract, from committed Optimism snapshots.">
   <p class="eyebrow">ONCHAIN GOVERNANCE</p>
   <h1>Votes</h1>
-  <p class="muted">Public OREC vote events, newest first. Wallet addresses are shortened. Snapshot pulled {pulledAt.slice(0, 10) || 'date unavailable'}.</p>
+  <p class="muted">Public OREC vote events, newest first. Wallet addresses are shortened. Snapshot as of {pulledAt.slice(0, 10) || 'date unavailable'}.</p>
   {votes.length ? (
     <ol class="vote-list">
       {votes.map((vote) => (

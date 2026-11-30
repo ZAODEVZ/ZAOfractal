@@ -13,12 +13,12 @@ const short = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)
 <BaseLayout membersOnly={false} title="Ranks" description="Public Respect rankings by wallet address, from committed Optimism snapshots.">
   <p class="eyebrow">PUBLIC BOARD</p>
   <h1>Respect ranks</h1>
-  <p class="muted">Combined ZOR and OG Respect balances, ranked by wallet. Earned in the room, never bought. Snapshot pulled {snapshot.pulledAt.slice(0, 10)}.</p>
+  <p class="muted">Combined ZOR and OG Respect balances, ranked by wallet. Snapshot as of {snapshot.pulledAt.slice(0, 10)}.</p>
   <ol class="board">
     {board.map((member, index) => (
       <li>
         <span class="rank">{index + 1}</span>
-        <a href={`/member/${member.address.toLowerCase()}`}><code>{short(member.address)}</code></a>
+        <code>{short(member.address)}</code>
         <strong>{fmt(member.total)}</strong>
       </li>
     ))}

@@ -102,6 +102,9 @@ const jsonLdSafe = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003
     document.addEventListener('click', async (e) => {
       const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-copy], button.copy');
       if (!btn) return;
+      const isCodeCopy = btn.classList.contains('copy');
+      const originalMarkup = isCodeCopy ? btn.innerHTML : '';
+      const originalText = btn.textContent ?? 'Copy';
       let text = btn.dataset.copy;
       if (text == null) {
         const pre = btn.parentElement;
@@ -114,10 +117,11 @@ const jsonLdSafe = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003
         btn.textContent = 'Copied';
         setTimeout(() => {
           btn.classList.remove('copied');
-          btn.textContent = 'Copy';
+          if (isCodeCopy) btn.innerHTML = originalMarkup;
+          else btn.textContent = originalText;
         }, 1500);
       } catch (err) {
-        btn.textContent = 'Copy failed';
+        if (!isCodeCopy) btn.textContent = 'Copy failed';
       }
     });
 

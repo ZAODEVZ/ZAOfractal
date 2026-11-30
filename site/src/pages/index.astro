@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import { getCollection } from 'astro:content';
 import { currentFractalWeek } from '../lib/week';
-import { loadMembers } from '../lib/members';
+import { loadMembers, loadRespectSnapshot } from '../lib/members';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -16,6 +16,7 @@ const resCount = research.length;
 const wpCount = whitepaper.length;
 const weekNumber = currentFractalWeek();
 const members = await loadMembers();
+const respectSnapshot = await loadRespectSnapshot();
 const topRanks = members
   .map((member) => ({ ...member, total: member.zorRespect + member.ogRespect }))
   .sort((a, b) => b.total - a.total || a.slug.localeCompare(b.slug))
@@ -23,8 +24,10 @@ const topRanks = members
 
 interface VoteEvent { voter: string; vote: string; weight: number; at: string; tx: string; propId: string }
 let recentVotes: VoteEvent[] = [];
+let votesPulledAt = '';
 try {
   const proposalData = JSON.parse(await fs.readFile(path.resolve('../data/orec-proposals.json'), 'utf-8'));
+  votesPulledAt = proposalData.pulledAt ?? '';
   recentVotes = proposalData.proposals.flatMap((proposal: { propId: string; votes: Omit<VoteEvent, 'propId'>[] }) =>
     proposal.votes.map((vote) => ({ ...vote, propId: proposal.propId })),
   ).sort((a: VoteEvent, b: VoteEvent) => b.at.localeCompare(a.at)).slice(0, 5);
@@ -82,11 +85,11 @@ const asOf = summary
         <li><span class="list-rank">{index + 1}</span><a href="/ranks"><code>{member.address.slice(0, 6)}...{member.address.slice(-4)}</code></a><strong>{fmt(member.total)}</strong></li>
       ))}
     </ol>
-    <p class="muted small-note">Wallets only. No member names are shown on this page.</p>
+    <p class="muted small-note">Wallet balances in the committed snapshot as of {respectSnapshot.pulledAt.slice(0, 10)}. No member names are shown on this page.</p>
   </section>
 
   {recentVotes.length > 0 && <section class="home-panel" aria-labelledby="votes-title">
-    <div class="section-heading"><div><p class="eyebrow">ONCHAIN GOVERNANCE</p><h2 id="votes-title">Last 5 votes</h2></div><a href="/votes">All votes</a></div>
+    <div class="section-heading"><div><p class="eyebrow">ONCHAIN GOVERNANCE</p><h2 id="votes-title">Last 5 votes</h2><p class="muted small-note">Vote snapshot as of {votesPulledAt.slice(0, 10) || 'date unavailable'}.</p></div><a href="/votes">All votes</a></div>
     <ol class="home-list">
       {recentVotes.map((vote) => (
         <li><span class="vote-result">{vote.vote}</span><span><code>{vote.voter.slice(0, 6)}...{vote.voter.slice(-4)}</code><small> on proposal <code>{vote.propId.slice(0, 8)}...</code></small></span><a href={`https://optimism.blockscout.com/tx/${vote.tx}`} target="_blank" rel="noopener noreferrer">{vote.at.slice(0, 10)}</a></li>
@@ -199,9 +202,9 @@ const asOf = summary
   <section class="home-panel public-links" id="docs" aria-labelledby="docs-title">
     <div class="section-heading"><div><p class="eyebrow">START EXPLORING</p><h2 id="docs-title">Read the work</h2></div></div>
     <div class="quick-links">
-      <a href="/whitepaper"><strong>Whitepaper</strong><span>The ZAO Fractal model, its principles and design.</span></a>
-      <a href="/reference"><strong>Reference</strong><span>A concise map of fractal history and key ideas.</span></a>
-      <a href="/resources"><strong>Resources</strong><span>People, organizations, contracts, tools and sources.</span></a>
+      <a href="/whitepaper"><strong>Whitepaper <small>(members)</small></strong><span>The ZAO Fractal model, its principles and design.</span></a>
+      <a href="/reference"><strong>Reference <small>(members)</small></strong><span>A concise map of fractal history and key ideas.</span></a>
+      <a href="/resources"><strong>Resources <small>(members)</small></strong><span>People, organizations, contracts, tools and sources.</span></a>
     </div>
   </section>
 
@@ -233,7 +236,7 @@ const asOf = summary
     <div class="doc-grid">
       <div class="doc-card">
         <a href="/reference">
-          <div class="title tag-orange">Reference</div>
+          <div class="title tag-orange">Reference (members)</div>
           <div class="meta">{refCount} files - shallow lineage survey</div>
           <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
             Every fractal that ever existed (Larimer, Fractally, Eden, Optimism, Roy, Aquadac).
@@ -243,7 +246,7 @@ const asOf = summary
       </div>
       <div class="doc-card">
         <a href="/research">
-          <div class="title tag-cyan">Research</div>
+          <div class="title tag-cyan">Research (members)</div>
           <div class="meta">{resCount} files - DEEP-tier, 500+ sources</div>
           <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
             Theory, mechanism, ORDAO contracts, communities, music, async, identity,
@@ -253,7 +256,7 @@ const asOf = summary
       </div>
       <div class="doc-card">
         <a href="/whitepaper">
-          <div class="title tag-gold">Whitepaper</div>
+          <div class="title tag-gold">Whitepaper (members)</div>
           <div class="meta">{wpCount} files - magnum opus drafts</div>
           <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
             The ZAO Fractal Whitepaper. All 11 chapters plus the abstract are in
@@ -263,7 +266,7 @@ const asOf = summary
       </div>
       <div class="doc-card">
         <a href="/resources">
-          <div class="title tag-orange">Resources</div>
+          <div class="title tag-orange">Resources (members)</div>
           <div class="meta">Master index</div>
           <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem;">
             Every person, organization, community, contract, tool, paper, and URL
@@ -336,19 +339,23 @@ const asOf = summary
           hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', weekday: 'short',
         }).formatToParts(date).map((part) => [part.type, part.value]),
       ) as Record<string, string>;
-      const now = new Date();
-      const local = parts(now);
-      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      let days = (8 - weekdays.indexOf(local.weekday)) % 7;
-      if (days === 0 && Number(local.hour) >= 18) days = 7;
-      const targetLocal = new Date(Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day) + days, 18));
-      let targetMs = targetLocal.getTime();
-      for (let i = 0; i < 2; i++) {
-        const targetParts = parts(new Date(targetMs));
-        const represented = Date.UTC(Number(targetParts.year), Number(targetParts.month) - 1, Number(targetParts.day), Number(targetParts.hour), Number(targetParts.minute), Number(targetParts.second));
-        targetMs += targetLocal.getTime() - represented;
-      }
+      const nextSession = (now: Date) => {
+        const local = parts(now);
+        const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let days = (8 - weekdays.indexOf(local.weekday)) % 7;
+        if (days === 0 && Number(local.hour) >= 18) days = 7;
+        const targetLocal = new Date(Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day) + days, 18));
+        let targetMs = targetLocal.getTime();
+        for (let i = 0; i < 2; i++) {
+          const targetParts = parts(new Date(targetMs));
+          const represented = Date.UTC(Number(targetParts.year), Number(targetParts.month) - 1, Number(targetParts.day), Number(targetParts.hour), Number(targetParts.minute), Number(targetParts.second));
+          targetMs += targetLocal.getTime() - represented;
+        }
+        return targetMs;
+      };
+      let targetMs = nextSession(new Date());
       const update = () => {
+        if (Date.now() >= targetMs) targetMs = nextSession(new Date());
         const left = Math.max(0, targetMs - Date.now());
         const daysLeft = Math.floor(left / 86400000);
         const hours = Math.floor((left % 86400000) / 3600000);
