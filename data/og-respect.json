@@ -1,5 +1,5 @@
 {
-  "pulledAt": "2026-11-07T22:27:50.957Z",
+  "pulledAt": "2026-11-29T23:10:28.380Z",
   "contract": "0x34cE89baA7E4a4B00E17F7E4C0cb97105C216957",
   "deployBlock": 123349892,
   "name": "ZAO RESPECT TOKEN",
@@ -1850,7 +1850,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 250,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-09-16T01:09:37.000000Z",
@@ -1900,7 +1900,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 148,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-09-23T18:06:21.000000Z",
@@ -1920,7 +1920,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 10,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-09-27T01:48:45.000000Z",
@@ -1990,7 +1990,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 300,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-09-27T01:54:35.000000Z",
@@ -2070,7 +2070,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 264,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-09-27T02:00:29.000000Z",
@@ -2140,7 +2140,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 176,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-10-03T16:53:37.000000Z",
@@ -2220,7 +2220,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 300,
-      "method": "0x449a52f8"
+      "method": "mintTo"
     },
     {
       "date": "2024-10-03T17:39:25.000000Z",
@@ -3310,7 +3310,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xdaa70Eac656777b11D7EdCCf67dD2dAd8240Bb8c",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:57:53.000000Z",
@@ -3320,7 +3320,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x8Eec07693D06123aF17eEA6cAB3757F4952C710B",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:58:15.000000Z",
@@ -3330,7 +3330,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x475f1ada912ded076fE9369Ff1366bfca4A69BAA",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:58:37.000000Z",
@@ -3340,7 +3340,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xc8c80654ebC3Df3b78C0282fcBD12f66ad8961A6",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:59:05.000000Z",
@@ -3350,7 +3350,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xe9F595099f1260Eb723A5447BBC53Ac9FD11Cf4F",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:59:29.000000Z",
@@ -3360,7 +3360,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x007AEFC84c5e47BcC0f6f1E7028196E18F574398",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-09T01:59:55.000000Z",
@@ -3380,7 +3380,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x7990D756aCF4E12afC41F995130a33925fB868EE",
       "respect": 182,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:14:11.000000Z",
@@ -3390,7 +3390,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xbC66077E3a212c5f255Cfc986e7C0508cFeABFD1",
       "respect": 249,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:15:09.000000Z",
@@ -3400,7 +3400,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x8D43A3fC2fed663BF6B82Ea4792C0e5239D5eE66",
       "respect": 58,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:15:53.000000Z",
@@ -3410,7 +3410,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xfDA73B8459F66b6758D1809372Df921365053AF1",
       "respect": 160,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:17:13.000000Z",
@@ -3420,7 +3420,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x29F5DeE65E1Fb856B816EaB4f0B702c10e5Eaa34",
       "respect": 74,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:17:59.000000Z",
@@ -3430,7 +3430,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x64A15b1D2DE581097CB48e5D82619203E24BB3e1",
       "respect": 25,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:21:57.000000Z",
@@ -3440,7 +3440,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x69b256C8016759fDAb80aDa8e4B48Ba2F6ceA088",
       "respect": 23,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:24:15.000000Z",
@@ -3450,7 +3450,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x744CDf12D5D289db118Ed9293c10cfa952169071",
       "respect": 247,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:25:57.000000Z",
@@ -3460,7 +3460,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xfAb9a3D37999E12252b47468D2FFD4BE15936012",
       "respect": 218,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:27:31.000000Z",
@@ -3470,7 +3470,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x1aF4c2950C5c892D1F4aacd60E8f656A14555E5A",
       "respect": 46,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:29:25.000000Z",
@@ -3480,7 +3480,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xA70fE49c71529808EB881455073bEdED47f7016C",
       "respect": 172,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:29:37.000000Z",
@@ -3500,7 +3500,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xc98520e01789D21509EC449DDB5285Fc56a6EED8",
       "respect": 8,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:31:45.000000Z",
@@ -3510,7 +3510,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x82Cb2305388C853eCfe9eA83a1604Acf58466659",
       "respect": 52,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:33:01.000000Z",
@@ -3520,7 +3520,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x03726e10565402A1137960ba06681754BE7Fe05f",
       "respect": 309,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:35:09.000000Z",
@@ -3530,7 +3530,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x2d9cBC4ECFBd1B8F66Aa798FD51585AE058dAA8B",
       "respect": 112,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-01-28T23:35:43.000000Z",
@@ -3540,7 +3540,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x65284960d4eAdaf45e923430A59B7D3Bf34dB641",
       "respect": 142,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:39:57.000000Z",
@@ -3550,7 +3550,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xbC66077E3a212c5f255Cfc986e7C0508cFeABFD1",
       "respect": 36,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:40:57.000000Z",
@@ -3560,7 +3560,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xfAb9a3D37999E12252b47468D2FFD4BE15936012",
       "respect": 120,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:41:43.000000Z",
@@ -3570,7 +3570,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x65284960d4eAdaf45e923430A59B7D3Bf34dB641",
       "respect": 68,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:42:03.000000Z",
@@ -3580,7 +3580,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x1aF4c2950C5c892D1F4aacd60E8f656A14555E5A",
       "respect": 42,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:42:37.000000Z",
@@ -3590,7 +3590,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xA70fE49c71529808EB881455073bEdED47f7016C",
       "respect": 26,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:43:07.000000Z",
@@ -3600,7 +3600,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x744CDf12D5D289db118Ed9293c10cfa952169071",
       "respect": 52,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:43:51.000000Z",
@@ -3610,7 +3610,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x2d9cBC4ECFBd1B8F66Aa798FD51585AE058dAA8B",
       "respect": 26,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:44:19.000000Z",
@@ -3620,7 +3620,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x3cC027125a697400b0c6255b3438f4bdbff9D7A6",
       "respect": 56,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:45:53.000000Z",
@@ -3630,7 +3630,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x29f9ef8286dcc4F9a94340278DB01f12c3483988",
       "respect": 172,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:47:35.000000Z",
@@ -3640,7 +3640,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xF6519fEf3EAcfdB7843BEEa94a887255794438F0",
       "respect": 36,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:48:11.000000Z",
@@ -3650,7 +3650,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xb7f4b9CAbA6bb0AEaA2B5d8dF23E2B59c192bDbB",
       "respect": 84,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:48:45.000000Z",
@@ -3660,7 +3660,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xfFa5E3849bD29a81B202e935D23F4B6CA27d58Fe",
       "respect": 150,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T17:50:55.000000Z",
@@ -3680,7 +3680,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xc96Ab83C1B1605c9cf5ecc661A415E41423185D8",
       "respect": 170,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T19:50:49.000000Z",
@@ -3690,7 +3690,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xEd78B6236C14c4088715cd90513C6C604275Db96",
       "respect": 170,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T19:55:51.000000Z",
@@ -3700,7 +3700,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x1D95b0b6D3582FEeC7Ef35D2CCF91564DEd0Cf7f",
       "respect": 156,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T19:56:53.000000Z",
@@ -3710,7 +3710,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x0c4952550465840736f161D2D6878b8C3b31f330",
       "respect": 85,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T19:59:39.000000Z",
@@ -3720,7 +3720,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x10c163364Fe153CadF6532a5B34481eeFB99D96d",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:01:53.000000Z",
@@ -3730,7 +3730,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x4f6D0cA7E66D5e447862793F23904ba15F51f4De",
       "respect": 60,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:02:17.000000Z",
@@ -3740,7 +3740,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x156F8717A5C213cFcCe01f7AB224bc983CE2f063",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:02:33.000000Z",
@@ -3750,7 +3750,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xeAe357BDe3dC9EC3bBF81f4239760B37aa318405",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:03:15.000000Z",
@@ -3760,7 +3760,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xBd5f00d011f76918637807F553694E7f2eb02Ea9",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:03:33.000000Z",
@@ -3770,7 +3770,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x6Bb1040CDC05DBb2b9dB70bBBC0266e01C52b325",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:04:07.000000Z",
@@ -3780,7 +3780,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0xDFbc0b0819F841CDdA9b418078B4304809600185",
       "respect": 56,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:06:57.000000Z",
@@ -3790,7 +3790,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x297de1cCdEbbe02873ee118F6888f511a4016cd4",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:07:19.000000Z",
@@ -3800,7 +3800,7 @@
       "from": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "to": "0x3C85652F1784D154840AE327e57D31c82bD9754b",
       "respect": 50,
-      "method": "0xa9059cbb"
+      "method": "transfer"
     },
     {
       "date": "2025-02-10T20:11:03.000000Z",
@@ -4830,7 +4830,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 1706,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-04-29T16:57:45.000000Z",
@@ -5050,7 +5050,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 1676,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-04-29T17:42:03.000000Z",
@@ -5060,7 +5060,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 120,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-04-29T17:42:21.000000Z",
@@ -5100,7 +5100,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 1025,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-06-25T17:49:15.000000Z",
@@ -5110,7 +5110,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 2000,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-06-25T17:50:15.000000Z",
@@ -5120,7 +5120,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 1000,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-06-25T17:50:39.000000Z",
@@ -5130,7 +5130,7 @@
       "from": "0x0000000000000000000000000000000000000000",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 1000,
-      "method": "mintTo"
+      "method": "0x449a52f8"
     },
     {
       "date": "2025-06-25T17:50:59.000000Z",
@@ -5760,7 +5760,7 @@
       "from": "0x7A944994cE587bD133c2E6C683FE34951cBb5575",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 3094,
-      "method": "execTransaction"
+      "method": "0x6a761202"
     },
     {
       "date": "2025-12-18T15:43:05.000000Z",
@@ -5800,7 +5800,7 @@
       "from": "0x7A944994cE587bD133c2E6C683FE34951cBb5575",
       "to": "0x7234c36A71ec237c2Ae7698e8916e0735001E9Af",
       "respect": 150,
-      "method": "execTransaction"
+      "method": "0x6a761202"
     }
   ]
 }
