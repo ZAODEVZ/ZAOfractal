@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import { getCollection } from 'astro:content';
 import { currentFractalWeek } from '../lib/week';
+import { loadMembers } from '../lib/members';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -14,12 +15,38 @@ const refCount = reference.length;
 const resCount = research.length;
 const wpCount = whitepaper.length;
 const weekNumber = currentFractalWeek();
+const members = await loadMembers();
+const topRanks = members
+  .map((member) => ({ ...member, total: member.zorRespect + member.ogRespect }))
+  .sort((a, b) => b.total - a.total || a.slug.localeCompare(b.slug))
+  .slice(0, 10);
+
+interface VoteEvent { voter: string; vote: string; weight: number; at: string; tx: string; propId: string }
+let recentVotes: VoteEvent[] = [];
+try {
+  const proposalData = JSON.parse(await fs.readFile(path.resolve('../data/orec-proposals.json'), 'utf-8'));
+  recentVotes = proposalData.proposals.flatMap((proposal: { propId: string; votes: Omit<VoteEvent, 'propId'>[] }) =>
+    proposal.votes.map((vote) => ({ ...vote, propId: proposal.propId })),
+  ).sort((a: VoteEvent, b: VoteEvent) => b.at.localeCompare(a.at)).slice(0, 5);
+} catch { recentVotes = []; }
+
+interface RunRow { periodNumber: number; firstAwardAt: string | null; awards: number; respect: number }
+let recentRuns: RunRow[] = [];
+try {
+  const runIndex = JSON.parse(await fs.readFile(path.resolve('../data/runs.json'), 'utf-8'));
+  recentRuns = await Promise.all(runIndex.runs.map(async (row: { file: string }) =>
+    JSON.parse(await fs.readFile(path.resolve('..', row.file), 'utf-8')) as RunRow,
+  ));
+  recentRuns.sort((a, b) => b.periodNumber - a.periodNumber);
+  recentRuns = recentRuns.slice(0, 5);
+} catch { recentRuns = []; }
 
 // Public onchain totals, read at build time from data/summary.json (written by
 // scripts/pull-data.mjs), the same way runs.astro reads data/runs.json. Counts
 // only, no names or wallets. If the file is missing the block is left out.
 interface Summary {
   pulledAt: string;
+  contracts: { OREC: string; OG_RESPECT: string; ZOR_RESPECT: string };
   zor: { holders: number; awards: number; respectMinted: number };
   og: { holders: number; totalSupply: number };
 }
@@ -30,12 +57,51 @@ try {
   summary = null;
 }
 const fmt = (n: number) => n.toLocaleString('en-US');
+const shortAddress = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`;
 const asOf = summary
   ? new Date(summary.pulledAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '';
 ---
 <BaseLayout title="ZAOfractal" description="ZAO Fractal is the weekly meeting of The ZAO, a music community. Every Monday at 6pm EST members share what they did, rank each other, and earn Respect.">
   <Hero weekNumber={weekNumber} />
+
+  <section class="join-band" id="next-session" aria-labelledby="join-title">
+    <div>
+      <h2 id="join-title">Next session</h2>
+      <p class="muted">Mondays at 6pm Eastern, in the ZAO Discord. The next session starts in <strong data-countdown>calculating</strong>.</p>
+    </div>
+    <div class="join-actions">
+      <a href="https://luma.com/zao" class="btn btn-secondary">See the calendar</a>
+    </div>
+  </section>
+
+  <section class="home-panel" aria-labelledby="ranks-title">
+    <div class="section-heading"><div><p class="eyebrow">PUBLIC BOARD</p><h2 id="ranks-title">Top Respect holders</h2></div><a href="/ranks">Full board</a></div>
+    <ol class="home-list ranks-list">
+      {topRanks.map((member, index) => (
+        <li><span class="list-rank">{index + 1}</span><a href="/ranks"><code>{member.address.slice(0, 6)}...{member.address.slice(-4)}</code></a><strong>{fmt(member.total)}</strong></li>
+      ))}
+    </ol>
+    <p class="muted small-note">Wallets only. No member names are shown on this page.</p>
+  </section>
+
+  {recentVotes.length > 0 && <section class="home-panel" aria-labelledby="votes-title">
+    <div class="section-heading"><div><p class="eyebrow">ONCHAIN GOVERNANCE</p><h2 id="votes-title">Last 5 votes</h2></div><a href="/votes">All votes</a></div>
+    <ol class="home-list">
+      {recentVotes.map((vote) => (
+        <li><span class="vote-result">{vote.vote}</span><span><code>{vote.voter.slice(0, 6)}...{vote.voter.slice(-4)}</code><small> on proposal <code>{vote.propId.slice(0, 8)}...</code></small></span><a href={`https://optimism.blockscout.com/tx/${vote.tx}`} target="_blank" rel="noopener noreferrer">{vote.at.slice(0, 10)}</a></li>
+      ))}
+    </ol>
+  </section>}
+
+  {recentRuns.length > 0 && <section class="home-panel" aria-labelledby="runs-title">
+    <div class="section-heading"><div><p class="eyebrow">RUN HISTORY</p><h2 id="runs-title">Recent sessions onchain</h2></div><a href="/runs">All runs</a></div>
+    <ol class="home-list run-strip">
+      {recentRuns.map((run) => (
+        <li><a href="/runs"><strong>Period {run.periodNumber}</strong><small>{run.firstAwardAt?.slice(0, 10) ?? 'Date unavailable'}</small></a><span>{fmt(run.awards)} awards</span><strong>{fmt(run.respect)} Respect</strong></li>
+      ))}
+    </ol>
+  </section>}
 
   <!-- Newcomer home: everything above the members-only block is public and
        written for someone who has never heard of The ZAO. Keep it short,
@@ -130,19 +196,38 @@ const asOf = summary
     </>
   )}
 
+  <section class="home-panel public-links" id="docs" aria-labelledby="docs-title">
+    <div class="section-heading"><div><p class="eyebrow">START EXPLORING</p><h2 id="docs-title">Read the work</h2></div></div>
+    <div class="quick-links">
+      <a href="/whitepaper"><strong>Whitepaper</strong><span>The ZAO Fractal model, its principles and design.</span></a>
+      <a href="/reference"><strong>Reference</strong><span>A concise map of fractal history and key ideas.</span></a>
+      <a href="/resources"><strong>Resources</strong><span>People, organizations, contracts, tools and sources.</span></a>
+    </div>
+  </section>
+
+  <section class="home-panel app-card">
+    <div><p class="eyebrow">TAKE IT WITH YOU</p><h2>ZAO Fractal app</h2>
+      <p class="muted">A read-only companion for session reminders, Respect rankings, votes and the whitepaper. It works offline and does not require a wallet.</p>
+      <a href="https://github.com/ZAODEVZ/ZAOfractal/tree/main/app">Explore the app project</a> · <a href="/privacy">Privacy</a>
+    </div>
+  </section>
+
   <div class="members-only">
     <h2>For members: contracts and tools</h2>
+    <details class="contracts">
+      <summary>Contracts on Optimism</summary>
     <table>
       <tbody>
         <tr><td><strong>Chain</strong></td><td>Optimism (OP Mainnet)</td></tr>
-        <tr><td><strong>OREC executor</strong></td><td><code>0xcB05F9254765CA521F7698e61E0A6CA6456Be532</code></td></tr>
-        <tr><td><strong>OG Respect (ERC-20, fractals 1-73)</strong></td><td><code>0x34cE89baA7E4a4B00E17F7E4C0cb97105C216957</code></td></tr>
-        <tr><td><strong>ZOR Respect (ERC-1155, fractals 74+)</strong></td><td><code>0x9885CCeEf7E8371Bf8d6f2413723D25917E7445c</code></td></tr>
+        <tr><td><strong>OREC executor</strong></td><td><code>{shortAddress(summary?.contracts.OREC ?? '0xcB05F9254765CA521F7698e61E0A6CA6456Be532')}</code> <button type="button" class="btn btn-secondary btn-small" data-copy={summary?.contracts.OREC ?? '0xcB05F9254765CA521F7698e61E0A6CA6456Be532'}>Copy</button></td></tr>
+        <tr><td><strong>OG Respect (ERC-20, fractals 1-73)</strong></td><td><code>{shortAddress(summary?.contracts.OG_RESPECT ?? '0x34cE89baA7E4a4B00E17F7E4C0cb97105C216957')}</code> <button type="button" class="btn btn-secondary btn-small" data-copy={summary?.contracts.OG_RESPECT ?? '0x34cE89baA7E4a4B00E17F7E4C0cb97105C216957'}>Copy</button></td></tr>
+        <tr><td><strong>ZOR Respect (ERC-1155, fractals 74+)</strong></td><td><code>{shortAddress(summary?.contracts.ZOR_RESPECT ?? '0x9885CCeEf7E8371Bf8d6f2413723D25917E7445c')}</code> <button type="button" class="btn btn-secondary btn-small" data-copy={summary?.contracts.ZOR_RESPECT ?? '0x9885CCeEf7E8371Bf8d6f2413723D25917E7445c'}>Copy</button></td></tr>
         <tr><td><strong>Submission UI</strong></td><td><a href="https://zao.frapps.xyz/submitBreakout">zao.frapps.xyz/submitBreakout</a></td></tr>
         <tr><td><strong>OREC transactions</strong></td><td>Live count at <a href="https://zao.frapps.xyz">zao.frapps.xyz</a></td></tr>
         <tr><td><strong>Run ledger</strong></td><td>Every onchain period, with its awards and transactions: <a href="/runs">/runs</a></td></tr>
       </tbody>
     </table>
+    </details>
 
     <h2>Browse the docs</h2>
     <div class="doc-grid">
@@ -242,10 +327,78 @@ const asOf = summary
     document.querySelectorAll('[data-fractal-week]').forEach((el) => {
       el.textContent = num;
     });
+
+    const countdown = document.querySelector<HTMLElement>('[data-countdown]');
+    if (countdown) {
+      const parts = (date: Date) => Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric',
+          hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23', weekday: 'short',
+        }).formatToParts(date).map((part) => [part.type, part.value]),
+      ) as Record<string, string>;
+      const now = new Date();
+      const local = parts(now);
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let days = (8 - weekdays.indexOf(local.weekday)) % 7;
+      if (days === 0 && Number(local.hour) >= 18) days = 7;
+      const targetLocal = new Date(Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day) + days, 18));
+      let targetMs = targetLocal.getTime();
+      for (let i = 0; i < 2; i++) {
+        const targetParts = parts(new Date(targetMs));
+        const represented = Date.UTC(Number(targetParts.year), Number(targetParts.month) - 1, Number(targetParts.day), Number(targetParts.hour), Number(targetParts.minute), Number(targetParts.second));
+        targetMs += targetLocal.getTime() - represented;
+      }
+      const update = () => {
+        const left = Math.max(0, targetMs - Date.now());
+        const daysLeft = Math.floor(left / 86400000);
+        const hours = Math.floor((left % 86400000) / 3600000);
+        const minutes = Math.floor((left % 3600000) / 60000);
+        const seconds = Math.floor((left % 60000) / 1000);
+        countdown.textContent = `${daysLeft}d ${hours}h ${minutes}m ${seconds}s`;
+      };
+      update();
+      window.setInterval(update, 1000);
+    }
   </script>
 </BaseLayout>
 
 <style>
+  .join-band, .home-panel {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .join-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .join-band h2, .home-panel h2 { margin: 0; }
+  .join-band p { margin: 0.4rem 0 0; }
+  .join-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .eyebrow { margin: 0 0 0.3rem; color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.12em; font-weight: 700; }
+  .home-list { list-style: none; padding: 0; margin: 0; }
+  .home-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border); }
+  .home-list li:last-child { border-bottom: 0; }
+  .ranks-list li { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+  .list-rank { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .home-list code { font-size: 0.86rem; }
+  .home-list small { display: block; color: var(--text-muted); margin-top: 0.2rem; }
+  .vote-result { color: var(--gold); min-width: 2.6rem; }
+  .run-strip li { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .run-strip li > a { display: grid; }
+  .small-note { font-size: 0.85rem; margin-bottom: 0; }
+  .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+  .quick-links a { display: grid; gap: 0.35rem; padding: 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+  .quick-links span { color: var(--text-muted); font-size: 0.9rem; }
+  .app-card { border-color: color-mix(in srgb, var(--cyan) 40%, var(--border)); }
+  .contracts { margin-bottom: 1rem; }
+  .contracts summary { cursor: pointer; color: var(--gold); font-weight: 700; padding: 0.7rem 0; }
+  .contracts button { margin-left: 0.35rem; }
+  @media (max-width: 600px) {
+    .home-panel, .join-band { padding: 1rem; }
+    .run-strip li { grid-template-columns: minmax(0, 1fr) auto; }
+    .run-strip li > strong { grid-column: 1 / -1; }
+  }
   .glossary dt {
     font-weight: 700;
     color: var(--gold);
