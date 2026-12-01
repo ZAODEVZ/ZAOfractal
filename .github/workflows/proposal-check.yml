@@ -1,0 +1,41 @@
+name: Proposal check
+
+# Reads every open OREC proposal into plain words and flags anything that could hand over
+# control or move value (scripts/proposal-check.mjs; why: ZAOresearch doc 2757, the Unlock
+# DAO takeover). Read-only: no key, never votes.
+#
+# Posting: add repo secrets TG_BOT_TOKEN and TG_CHAT_ID (and TG_THREAD_ID for a topic). Without
+# them the run only prints the report, and a flagged proposal turns the run red.
+#
+# NO SCHEDULE YET, on purpose: a cron is Zaal's decision (same rule as refresh-run-ledger).
+# Proposed: every 30 minutes, posting proposals created in the last 35:
+#   schedule:
+#     - cron: '*/30 * * * *'
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check open proposals
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_THREAD_ID: ${{ secrets.TG_THREAD_ID }}
+        run: |
+          if [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_CHAT_ID" ]; then
+            node scripts/proposal-check.mjs --post --since-minutes 35
+          else
+            node scripts/proposal-check.mjs
+          fi
