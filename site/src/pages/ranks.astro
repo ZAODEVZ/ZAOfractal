@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadMembers, loadRespectSnapshot } from '../lib/members';
+
+const members = await loadMembers();
+const snapshot = await loadRespectSnapshot();
+const board = members
+  .map(({ address, zorRespect, ogRespect }) => ({ address, total: zorRespect + ogRespect }))
+  .sort((a, b) => b.total - a.total || a.address.localeCompare(b.address));
+const fmt = (n: number) => n.toLocaleString('en-US');
+const short = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`;
+---
+<BaseLayout membersOnly={false} title="Ranks" description="Public Respect rankings by wallet address, from committed Optimism snapshots.">
+  <p class="eyebrow">PUBLIC BOARD</p>
+  <h1>Respect ranks</h1>
+  <p class="muted">Combined ZOR and OG Respect balances, ranked by wallet. Snapshot as of {snapshot.pulledAt.slice(0, 10)}.</p>
+  <ol class="board">
+    {board.map((member, index) => (
+      <li>
+        <span class="rank">{index + 1}</span>
+        <code>{short(member.address)}</code>
+        <strong>{fmt(member.total)}</strong>
+      </li>
+    ))}
+  </ol>
+  <p class="muted">Names appear only for members who opted into a public name.</p>
+</BaseLayout>
+
+<style>
+  .eyebrow { color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.12em; font-weight: 700; }
+  .board { list-style: none; padding: 0; margin: 1.5rem 0; }
+  .board li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; padding: 0.8rem 0.5rem; border-bottom: 1px solid var(--border); }
+  .board li:nth-child(odd) { background: rgba(255,255,255,0.02); }
+  .rank { color: var(--gold); font-variant-numeric: tabular-nums; }
+  .board code { font-size: 0.9rem; }
+  @media (max-width: 480px) { .board li { padding-inline: 0.2rem; gap: 0.5rem; } }
+</style>

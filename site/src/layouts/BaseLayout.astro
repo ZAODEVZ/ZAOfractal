@@ -23,7 +23,8 @@ const {
 } = Astro.props;
 // Newcomers get a short, simple site; ZAO members see everything. Not secrecy:
 // the content is public in the repo. See components/MemberGate.astro.
-const PUBLIC_PATHS = ['/', '/404', '/privacy'];
+// /runs, /ranks and /votes are public (Zaal, 30 Nov 2026): no member-view gate, wallets shown shortened.
+const PUBLIC_PATHS = ['/', '/404', '/privacy', '/runs', '/ranks', '/votes'];
 const pagePath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const membersOnly = membersOnlyProp ?? !PUBLIC_PATHS.includes(pagePath);
 const fullTitle = title === 'ZAOfractal' ? title : `${title} - ZAOfractal`;
@@ -98,23 +99,33 @@ const jsonLdSafe = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003
   <MemberScript />
   <Footer />
   <script>
-    // Copy-button handler for code blocks. Listens once, delegates to any .copy click.
+    // Copy buttons may provide their exact text with data-copy or live in a code block.
     document.addEventListener('click', async (e) => {
-      const btn = (e.target as Element).closest('button.copy');
+      const btn = (e.target as Element).closest<HTMLButtonElement>('button[data-copy], button.copy');
       if (!btn) return;
-      const pre = btn.parentElement;
-      if (!pre) return;
-      const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-      try {
-        await navigator.clipboard.writeText(code.replace(/\n$/, ''));
-        btn.classList.add('copied');
-        btn.setAttribute('title', 'Copied!');
-        setTimeout(() => {
+      const isCodeCopy = btn.classList.contains('copy');
+      // Remember the original label or icon once, so repeated clicks and a failure then a retry always restore it.
+      if (btn.dataset.origMarkup == null) btn.dataset.origMarkup = btn.innerHTML;
+      let text = btn.dataset.copy;
+      if (text == null) {
+        const pre = btn.parentElement;
+        if (!pre) return;
+        text = pre.querySelector('code')?.innerText ?? pre.innerText;
+      }
+      const flash = (label: string, ok: boolean) => {
+        clearTimeout(Number(btn.dataset.restoreTimer));
+        btn.classList.toggle('copied', ok);
+        if (!isCodeCopy || !ok) btn.textContent = label;
+        btn.dataset.restoreTimer = String(setTimeout(() => {
           btn.classList.remove('copied');
-          btn.setAttribute('title', 'Copy');
-        }, 1500);
+          btn.innerHTML = btn.dataset.origMarkup ?? '';
+        }, 1500));
+      };
+      try {
+        await navigator.clipboard.writeText(text.replace(/\n$/, ''));
+        flash('Copied', true);
       } catch (err) {
-        btn.setAttribute('title', 'Copy failed');
+        flash('Copy failed', false);
       }
     });
 
