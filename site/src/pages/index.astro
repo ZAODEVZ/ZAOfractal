@@ -34,7 +34,7 @@ const asOf = summary
   ? new Date(summary.pulledAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
   : '';
 ---
-<BaseLayout title="ZAOfractal" description="ZAO Fractal is the weekly meeting of The ZAO, a music community. Every Monday at 6pm EST members share what they did, rank each other, and earn Respect.">
+<BaseLayout title="ZAOfractal" description="ZAO Fractal is the weekly meeting of The ZAO, a music community. Every Monday at 6pm Eastern members share what they did, rank each other, and earn Respect.">
   <Hero weekNumber={weekNumber} />
 
   <!-- Newcomer home: everything above the members-only block is public and
@@ -50,7 +50,7 @@ const asOf = summary
 
   <h2 id="how-it-works">How the weekly meeting works</h2>
   <ol>
-    <li>Everyone gathers on Discord on Monday at 6pm EST.</li>
+    <li>Everyone gathers on Discord on Monday at 6pm Eastern.</li>
     <li>People split into small groups, usually six.</li>
     <li>Each person shares what they did for the community that week.</li>
     <li>The group agrees on a ranking of everyone's contributions.</li>
@@ -75,7 +75,7 @@ const asOf = summary
       <a href="https://luma.com/zao">luma.com/zao</a>.
     </li>
     <li>
-      <strong>Show up.</strong> Come on a Monday at 6pm EST, listen in, and
+      <strong>Show up.</strong> Come on a Monday at 6pm Eastern, listen in, and
       share what you worked on when it is your turn.
     </li>
   </ol>
@@ -103,9 +103,10 @@ const asOf = summary
   <h2>Quick facts</h2>
   <table>
     <tbody>
-      <tr><td><strong>When</strong></td><td>Mondays at 6pm EST, every week. Extra sessions can run any time 4 or more members who have not played in the last 7 days are around.</td></tr>
+      <tr><td><strong>When</strong></td><td>Mondays at 6pm Eastern (New York time), every week. Extra sessions can run any time 4 or more members who have not played in the last 7 days are around.</td></tr>
       <tr><td><strong>How long</strong></td><td>Meeting number <span data-fractal-week>{weekNumber}</span> this week, every week since 2024.</td></tr>
       <tr><td><strong>Where</strong></td><td>The ZAO Discord. The ZAO Fractal bot runs each session in the #fractal-bot channel.</td></tr>
+      <tr><td><strong>What each rank earns</strong></td><td>Rank 1: 110, rank 2: 68, rank 3: 42, rank 4: 26, rank 5: 16, rank 6: 10 Respect. A doubled Fibonacci scale, so every rank counts. A group of fewer than six uses the top awards only.</td></tr>
       <tr><td><strong>Respect is recorded on</strong></td><td>Optimism, a public blockchain network.</td></tr>
     </tbody>
   </table>
