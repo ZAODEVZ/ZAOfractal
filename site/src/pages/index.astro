@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import { getCollection } from 'astro:content';
-import { currentFractalWeek } from '../lib/week';
+import { currentFractalWeek, fractalDateLabel } from '../lib/week';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
@@ -14,6 +14,7 @@ const refCount = reference.length;
 const resCount = research.length;
 const wpCount = whitepaper.length;
 const weekNumber = currentFractalWeek();
+const weekDate = fractalDateLabel(weekNumber);
 
 // Public onchain totals, read at build time from data/summary.json (written by
 // scripts/pull-data.mjs), the same way runs.astro reads data/runs.json. Counts
@@ -104,7 +105,7 @@ const asOf = summary
   <table>
     <tbody>
       <tr><td><strong>When</strong></td><td>Mondays at 6pm EST, every week. Extra sessions can run any time 4 or more members who have not played in the last 7 days are around.</td></tr>
-      <tr><td><strong>How long</strong></td><td>Meeting number <span data-fractal-week>{weekNumber}</span> this week, every week since 2024.</td></tr>
+      <tr><td><strong>How long</strong></td><td>Meeting number <span data-fractal-week>{weekNumber}</span> is on <span data-fractal-date>{weekDate}</span>. Weekly since 2024.</td></tr>
       <tr><td><strong>Where</strong></td><td>The ZAO Discord. The ZAO Fractal bot runs each session in the #fractal-bot channel.</td></tr>
       <tr><td><strong>Respect is recorded on</strong></td><td>Optimism, a public blockchain network.</td></tr>
     </tbody>
@@ -237,10 +238,15 @@ const asOf = summary
   <script>
     // Recompute in the browser so the number stays right between deploys.
     // Bundled to an external /_astro/*.js file, so the strict CSP allows it.
-    import { currentFractalWeek } from '../lib/week';
-    const num = String(currentFractalWeek());
+    import { currentFractalWeek, fractalDateLabel } from '../lib/week';
+    const week = currentFractalWeek();
+    const num = String(week);
+    const date = fractalDateLabel(week);
     document.querySelectorAll('[data-fractal-week]').forEach((el) => {
       el.textContent = num;
+    });
+    document.querySelectorAll('[data-fractal-date]').forEach((el) => {
+      el.textContent = date;
     });
   </script>
 </BaseLayout>
