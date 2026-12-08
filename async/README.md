@@ -24,6 +24,6 @@ node async/week.mjs tally   bettercallzaal/DJ-ZAO <week issue>
 ## What this is not yet
 
 - **Not on chain.** Test rounds only. Minting Respect needs each GitHub login tied to a wallet, then the result goes through OREC like a Monday breakout.
-- **No page yet.** Next: a page on fractal.thezao.com that reads the week files, next to the Monday results (the web-join plan, research 2776).
+- **The page:** fractal.thezao.com/async shows the week, every post, each circle and the live tally, and builds your rank line with Up and Down buttons. Posting opens GitHub with the text ready, so the site holds no keys.
 
 Inspired by Fractal Circle (mikaelcromsjo/fractal, a Telegram app). That repo has no licence, so none of its code is used here; this is our own build of the same idea on GitHub.
