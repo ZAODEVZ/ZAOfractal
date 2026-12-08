@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { submissions, circleSizes, makeCircles, parseRanking, validRanking, tally, AWARDS, circleBody } from './lib.mjs';
+
+test('submissions: latest per person, bots and organiser out, empty bodies out', () => {
+    const s = submissions([
+        { user: 'Ana', body: 'first', at: '2026-12-09T10:00Z' },
+        { user: 'ana', body: 'second', at: '2026-12-09T11:00Z' },
+        { user: 'github-actions[bot]', body: 'x', at: '2026-12-09T11:00Z' },
+        { user: 'zaal', body: 'organiser note', at: '2026-12-09T11:00Z' },
+        { user: 'ben', body: '   ', at: '2026-12-09T11:00Z' },
+        { user: 'cleo', body: 'mix 3 up', at: '2026-12-09T09:00Z' },
+    ], { exclude: ['@Zaal'] });
+    assert.deepEqual(s.map((x) => [x.user, x.body]), [['ana', 'second'], ['cleo', 'mix 3 up']]);
+});
+
+test('circleSizes: at most 6, balanced, none under 3 people', () => {
+    assert.deepEqual(circleSizes(2), []);
+    assert.deepEqual(circleSizes(3), [3]);
+    assert.deepEqual(circleSizes(6), [6]);
+    assert.deepEqual(circleSizes(7), [4, 3]);
+    assert.deepEqual(circleSizes(13), [5, 4, 4]);
+    for (let n = 3; n < 60; n++) {
+        const s = circleSizes(n);
+        assert.equal(s.reduce((a, b) => a + b, 0), n);
+        assert.ok(s.every((x) => x >= 3 && x <= 6), `n=${n} ${s}`);
+    }
+});
+
+test('makeCircles: same seed same circles, everyone placed once', () => {
+    const users = ['a1', 'b2', 'c3', 'd4', 'e5', 'f6', 'g7', 'h8'];
+    const one = makeCircles(users, 'dj-zao-w1');
+    assert.deepEqual(one, makeCircles([...users].reverse(), 'dj-zao-w1'));
+    assert.deepEqual(one.flat().sort(), users);
+    assert.deepEqual(one.map((c) => c.length), [4, 4]);
+    assert.deepEqual(makeCircles(['a', 'b'], 's'), []);
+});
+
+test('parseRanking and validRanking', () => {
+    assert.deepEqual(parseRanking('great week all\nrank: @Ana @ben, @cleo'), ['ana', 'ben', 'cleo']);
+    assert.equal(parseRanking('no line here'), null);
+    assert.ok(validRanking(['ana', 'ben', 'cleo'], ['cleo', 'ana', 'ben']));
+    assert.ok(!validRanking(['ana', 'ana', 'cleo'], ['cleo', 'ana', 'ben']));
+    assert.ok(!validRanking(['ana', 'ben'], ['cleo', 'ana', 'ben']));
+    assert.ok(!validRanking(['ana', 'ben', 'zed'], ['cleo', 'ana', 'ben']));
+});
+
+test('tally: average place, quorum, outsiders ignored, latest counts', () => {
+    const members = ['ana', 'ben', 'cleo', 'dev'];
+    const r = tally(members, [
+        { user: 'ana', body: 'rank: @ben @ana @cleo @dev', at: '1' },
+        { user: 'ben', body: 'rank: @dev @cleo @ben @ana', at: '1' },
+        { user: 'ben', body: 'rank: @ben @ana @cleo @dev', at: '2' },
+        { user: 'cleo', body: 'rank: @ana @ben @cleo @dev', at: '1' },
+        { user: 'outsider', body: 'rank: @dev @cleo @ben @ana', at: '3' },
+        { user: 'dev', body: 'rank: @dev @ben', at: '3' },
+    ]);
+    assert.equal(r.ok, true);
+    assert.deepEqual(r.voters, ['ana', 'ben', 'cleo']);
+    assert.deepEqual(r.order, ['ben', 'ana', 'cleo', 'dev']);
+    assert.deepEqual(r.results.map((x) => x.respect), AWARDS.slice(0, 4));
+});
+
+test('tally: no result under quorum', () => {
+    const r = tally(['ana', 'ben', 'cleo', 'dev'], [{ user: 'ana', body: 'rank: @ana @ben @cleo @dev' }, { user: 'ben', body: 'rank: @ana @ben @cleo @dev' }]);
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /2 of 4 ranked, need 3/);
+});
+
+test('tally: ties go to more first places, then login', () => {
+    const r = tally(['ana', 'ben', 'cleo'], [
+        { user: 'ana', body: 'rank: @ana @ben @cleo' },
+        { user: 'ben', body: 'rank: @ben @ana @cleo' },
+    ]);
+    assert.deepEqual(r.order, ['ana', 'ben', 'cleo']);
+});
+
+test('circleBody names every member and the awards', () => {
+    const b = circleBody({ project: 'DJ ZAO', week: 1, circle: 2, members: ['ana', 'ben', 'cleo'], deadline: 'Sun 13 Dec, 6pm Eastern' });
+    assert.match(b, /rank: @ana @ben @cleo/);
+    assert.match(b, /110, 68, 42 Respect/);
+});
