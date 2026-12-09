@@ -12,14 +12,14 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@shikijs/transformers": "^4.6.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "astro-og-canvas": "^0.13.3",
     "astro-pagefind": "^2.0.1",
     "canvaskit-wasm": "^0.42.0",
     "hast-util-from-html": "^2.1.0",
-    "marked": "^18.2.1",
+    "marked": "^18.4.0",
     "pagefind": "^1.6.0",
     "sanitize-html": "^2.18.2",
     "unist-util-visit": "^5.2.0"
