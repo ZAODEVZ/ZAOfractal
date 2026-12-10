@@ -16,7 +16,8 @@ import rehypeExternalLinks from './src/plugins/rehype-external-links.mjs';
 export default defineConfig({
   site: 'https://fractal.thezao.com',
   trailingSlash: 'never',
-  integrations: [sitemap(), pagefind()],
+  // /join is unlisted: keep it out of the sitemap (and out of nav; see pages/join.astro).
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname.replace(/\/$/, '') !== '/join' }), pagefind()],
   // Emit every hoisted <script> as an external /_astro/*.js file instead of
   // inlining it. This lets the Content-Security-Policy in vercel.json use a
   // strict `script-src 'self'` with no 'unsafe-inline' and no per-build hashes

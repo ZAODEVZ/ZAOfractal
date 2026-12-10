@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<!-- Unlisted: noindex, no nav link, not in the sitemap, hidden from Pagefind. -->
+<BaseLayout
+  title="Join a room"
+  description="Breakout room and speaking timers for ZAO Fractal members and invited guests."
+  noindex
+  membersOnly={false}
+>
+  <div data-pagefind-ignore>
+    <h1>Join a room</h1>
+    <p class="muted">
+      For ZAO members and invited guests. This page is not listed anywhere. Do not share its address
+      outside the group.
+    </p>
+
+    <h2>1. Host: make your room</h2>
+    <p>
+      One person per breakout group is the host. Pick your group number and make a room. The room name
+      gets a random ending made in your browser, so nobody can guess it. It is never saved.
+    </p>
+    <p>
+      <label>Group number
+        <input id="join-group" type="number" min="1" max="99" value="1" />
+      </label>
+      <button type="button" class="btn btn-primary" id="join-make">Make a room</button>
+    </p>
+    <div id="join-room" hidden>
+      <p>Room link:</p>
+      <p><code id="join-link"></code></p>
+      <p>
+        <a id="join-open" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Open the room</a>
+        <button type="button" class="btn btn-secondary" id="join-copy">Copy link</button>
+        <span class="muted" id="join-copy-status" aria-live="polite"></span>
+      </p>
+    </div>
+
+    <h2>How the host runs the room</h2>
+    <ol>
+      <li>Make the room above and open it. The room opens on meet.jit.si in a new tab.</li>
+      <li>Join first. Jitsi may ask you to sign in to be the moderator (the host). If it does, sign in.</li>
+      <li>Open the Security button (shield icon) and choose Add password. Type a password and save.</li>
+      <li>Send the room link to your group in the usual place (Discord stays as it is). Send the password in a separate message.</li>
+      <li>Never post the link or password in a public channel.</li>
+    </ol>
+    <p class="muted">Guests: open the link from your host, then type the password they gave you.</p>
+
+    <h2>2. Timers</h2>
+    <p>Each person gets a 1 minute intro, then a 4 minute presentation. The host starts the timer.</p>
+    <div class="join-timers">
+      <section aria-labelledby="t-intro">
+        <h3 id="t-intro">Intro (1 minute)</h3>
+        <p class="join-clock" id="clock-intro" role="timer" aria-live="off">1:00</p>
+        <button type="button" class="btn btn-primary" data-timer="intro" data-act="toggle">Start</button>
+        <button type="button" class="btn btn-secondary" data-timer="intro" data-act="reset">Reset</button>
+      </section>
+      <section aria-labelledby="t-pres">
+        <h3 id="t-pres">Presenter (4 minutes)</h3>
+        <p class="join-clock" id="clock-presenter" role="timer" aria-live="off">4:00</p>
+        <button type="button" class="btn btn-primary" data-timer="presenter" data-act="toggle">Start</button>
+        <button type="button" class="btn btn-secondary" data-timer="presenter" data-act="reset">Reset</button>
+      </section>
+    </div>
+    <p class="join-status muted" id="join-status" aria-live="polite"></p>
+
+    <h2>3. Ranking</h2>
+    <p>
+      The vote is by hand in the room, for now. After the group agrees on the order, rank in Frapps
+      as usual. There is no vote or wallet signing on this page.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .join-timers { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .join-clock { font-family: var(--font-mono); font-size: 3rem; margin: 0.25rem 0 0.75rem; }
+  .join-clock.warn { color: var(--gold); }
+  .join-clock.done { color: #ff8a80; }
+  #join-link { word-break: break-all; }
+  #join-group { width: 5rem; margin: 0 0.75rem 0 0.5rem; }
+</style>
+
+<script>
+  import { INTRO_MS, PRESENTER_MS, createTimer, formatClock, randomSuffix, roomName, roomUrl } from '../lib/join';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  // Room maker. The name lives only in this page; nothing is stored or sent.
+  $('join-make').addEventListener('click', () => {
+    const g = Math.min(99, Math.max(1, parseInt($<HTMLInputElement>('join-group').value, 10) || 1));
+    const url = roomUrl(roomName(g, randomSuffix((n) => crypto.getRandomValues(new Uint8Array(n)))));
+    $('join-link').textContent = url;
+    $<HTMLAnchorElement>('join-open').href = url;
+    $('join-room').hidden = false;
+    $('join-copy-status').textContent = '';
+  });
+  $('join-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('join-link').textContent ?? '');
+      $('join-copy-status').textContent = 'Copied.';
+    } catch {
+      $('join-copy-status').textContent = 'Copy failed. Select the link and copy it by hand.';
+    }
+  });
+
+  // Timers. Time comes from Date.now() each tick, so a background tab cannot drift.
+  const timers = {
+    intro: { t: createTimer(INTRO_MS), clock: $('clock-intro'), ms: INTRO_MS },
+    presenter: { t: createTimer(PRESENTER_MS), clock: $('clock-presenter'), ms: PRESENTER_MS },
+  } as const;
+  type Key = keyof typeof timers;
+
+  function paint() {
+    const now = Date.now();
+    for (const key of Object.keys(timers) as Key[]) {
+      const { t, clock } = timers[key];
+      clock.textContent = formatClock(t.remaining(now));
+      clock.classList.toggle('warn', t.isWarning(now));
+      clock.classList.toggle('done', t.isDone(now));
+      const btn = document.querySelector<HTMLButtonElement>(`[data-timer="${key}"][data-act="toggle"]`)!;
+      btn.textContent = t.isRunning() ? 'Pause' : 'Start';
+      if (t.isDone(now) && t.isRunning()) {
+        t.pause(now);
+        $('join-status').textContent = `${key === 'intro' ? 'Intro' : 'Presenter'} time is up.`;
+      }
+    }
+  }
+  setInterval(paint, 250);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-timer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const { t } = timers[btn.dataset.timer as Key];
+      const now = Date.now();
+      if (btn.dataset.act === 'reset') t.reset();
+      else if (t.isRunning()) t.pause(now);
+      else t.start(now);
+      $('join-status').textContent = '';
+      paint();
+    });
+  });
+</script>

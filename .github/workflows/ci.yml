@@ -21,6 +21,8 @@ jobs:
         working-directory: site
       - run: npm run build
         working-directory: site
+      - run: npm test
+        working-directory: site
       # Advisory only: current highs are all in build tooling (astro/esbuild/
       # sharp/postcss), fixable only via a breaking Astro major. Dependabot
       # (.github/dependabot.yml) drives those upgrades; this surfaces new
