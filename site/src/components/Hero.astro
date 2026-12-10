@@ -4,10 +4,13 @@
 // numbers (the Fractal number comes from lib/week.ts, and index.astro keeps it
 // current in the browser). Colors and fonts come from styles/global.css.
 
+import { fractalDateLabel } from '../lib/week';
+
 interface Props {
   weekNumber: number;
 }
 const { weekNumber } = Astro.props;
+const weekDate = fractalDateLabel(weekNumber);
 ---
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title" class="hero-title">A weekly meeting where musicians and builders recognize each other's work</h1>
@@ -19,7 +22,7 @@ const { weekNumber } = Astro.props;
   </p>
 
   <p class="hero-when">
-    Mondays at 6pm Eastern, on Discord. This week is meeting number <span data-fractal-week>{weekNumber}</span>.
+    Mondays at 6pm Eastern, on Discord. Meeting number <span data-fractal-week>{weekNumber}</span> is on <span data-fractal-date>{weekDate}</span>.
   </p>
 
   <div class="hero-cta">
