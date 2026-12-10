@@ -43,7 +43,7 @@ const tx = (h: string) => `https://optimistic.etherscan.io/tx/${h}`;
 const totalRespect = runs.reduce((n, r) => n + r.respect, 0);
 const pulledAt = index ? Object.values(index.source)[0]?.pulledAt : null;
 ---
-<BaseLayout title="Runs" description="Every on-chain run of the weekly Respect Game, one record per period.">
+<BaseLayout membersOnly={false} title="Runs" description="Every on-chain run of the weekly Respect Game, one record per period.">
   <h1>Respect Game runs</h1>
   {index ? (
     <>
