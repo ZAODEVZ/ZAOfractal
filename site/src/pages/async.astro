@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+// Async fractal on the web (Zaal, 8 Dec 2026: "Can they do it on website", "start with no
+// Blockchain", "having it on GitHub for now"). The page reads the week straight from GitHub's
+// public API. Posting goes through the person's own GitHub account (the comment box opens on
+// GitHub with the text ready), so this site holds no keys and stores nothing.
+const REPO = 'bettercallzaal/DJ-ZAO';
+---
+<BaseLayout title="Async fractal" membersOnly={false} description="The weekly Respect Game without the live call. Post what you did, then rank your circle, on your own time.">
+  <h1>Async fractal: DJ ZAO</h1>
+  <p class="lede">The Monday Respect Game, on your own time. Post what you did for DJ ZAO this week. When submissions close, you are put in a circle of 3 to 6 and rank everyone in it. No wallet, no blockchain: results are kept on GitHub.</p>
+
+  <ol class="steps">
+    <li><strong>Post.</strong> Say what you did this week, with links.</li>
+    <li><strong>Circle.</strong> Everyone who posted is split into circles of 3 to 6.</li>
+    <li><strong>Rank.</strong> Put your circle in order, best first, yourself included.</li>
+    <li><strong>Result.</strong> Average place decides. Awards: 110, 68, 42, 26, 16, 10.</li>
+  </ol>
+
+  <div id="af" data-repo={REPO}>
+    <p class="muted">Loading this week...</p>
+  </div>
+
+  <p class="muted small">You need a free GitHub account to post. How it works in full: <a href="https://github.com/ZAODEVZ/ZAOfractal/tree/main/async">async/README.md</a>.</p>
+</BaseLayout>
+
+<script>
+  import { submissions, tally, AWARDS } from '../../../async/lib.mjs';
+
+  const box = document.getElementById('af') as HTMLElement;
+  const repo = box.dataset.repo as string;
+  const api = (p: string) => fetch(`https://api.github.com/repos/${repo}/${p}`, { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => { if (!r.ok) throw new Error(`GitHub said ${r.status}`); return r.json(); });
+  const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+  const toComments = (list: any[]) => list.map((c) => ({ user: c.user?.login, body: c.body, at: c.created_at }));
+
+  function rankBuilder(members: string[], issueUrl: string) {
+    const order = [...members];
+    const wrap = document.createElement('div');
+    wrap.className = 'rank';
+    const draw = () => {
+      const line = 'rank: ' + order.map((m) => '@' + m).join(' ');
+      wrap.innerHTML = `<p><strong>Your ranking</strong>, best first. Move people up or down, then post it.</p><ol>${order.map((m, i) =>
+        `<li><span>@${esc(m)}</span> <button type="button" data-i="${i}" data-d="-1" aria-label="Move @${esc(m)} up" ${i === 0 ? 'disabled' : ''}>Up</button><button type="button" data-i="${i}" data-d="1" aria-label="Move @${esc(m)} down" ${i === order.length - 1 ? 'disabled' : ''}>Down</button></li>`).join('')}</ol>
+        <pre class="line">${esc(line)}</pre>
+        <button type="button" class="post">Copy and open the circle on GitHub</button>
+        <span class="muted small" role="status"></span>`;
+      wrap.querySelectorAll<HTMLButtonElement>('button[data-i]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.i), j = i + Number(b.dataset.d);
+        [order[i], order[j]] = [order[j], order[i]];
+        draw();
+      }));
+      wrap.querySelector<HTMLButtonElement>('.post')!.addEventListener('click', async () => {
+        const say = wrap.querySelector('[role=status]') as HTMLElement;
+        try { await navigator.clipboard.writeText(line); say.textContent = 'Copied. Paste it as a comment on GitHub.'; }
+        catch { say.textContent = 'Copy the line above and paste it as a comment on GitHub.'; }
+        window.open(issueUrl + '#new_comment_field', '_blank', 'noopener');
+      });
+    };
+    draw();
+    return wrap;
+  }
+
+  async function load() {
+    const issues: any[] = await api('issues?labels=async-fractal&state=all&per_page=100');
+    const weeks = issues.filter((i) => !i.pull_request && /async fractal: week \d+$/i.test(i.title))
+      .sort((a, b) => Number(b.title.match(/(\d+)$/)[1]) - Number(a.title.match(/(\d+)$/)[1]));
+    if (!weeks.length) { box.innerHTML = '<p>Week 1 has not opened yet. Check back soon.</p>'; return; }
+    const week = weeks[0];
+    const n = Number(week.title.match(/(\d+)$/)[1]);
+    const circles = issues.filter((i) => !i.pull_request && i.title.toLowerCase().includes(`week ${n}, circle `)).sort((a, b) => a.number - b.number);
+    const subs = submissions(toComments(await api(`issues/${week.number}/comments?per_page=100`)), { exclude: [week.user?.login] });
+
+    let html = `<h2>Week ${n}</h2>`;
+    if (!circles.length) {
+      html += `<p>Submissions are open. <a class="btn" href="${week.html_url}#new_comment_field" target="_blank" rel="noopener">Post what you did</a></p>`;
+    } else {
+      html += `<p>Submissions are closed. ${circles.length} circle${circles.length > 1 ? 's' : ''} are ranking now.</p>`;
+    }
+    html += `<h3>What people did (${subs.length})</h3>`;
+    html += subs.length ? `<ul class="subs">${subs.map((s) => `<li><strong>@${esc(s.user)}</strong><p>${esc(s.body).slice(0, 600).replace(/\n/g, '<br>')}</p></li>`).join('')}</ul>` : '<p class="muted">No posts yet. Be the first.</p>';
+    box.innerHTML = html;
+
+    for (const ci of circles) {
+      const members = ((ci.body || '').match(/^Members: (.+)$/m)?.[1].match(/@[\w-]+/g) || []).map((m: string) => m.slice(1).toLowerCase());
+      const r = tally(members, toComments(await api(`issues/${ci.number}/comments?per_page=100`)));
+      const sec = document.createElement('section');
+      sec.className = 'circle';
+      const k = ci.title.split('circle ').pop();
+      sec.innerHTML = `<h3>Circle ${esc(k)}</h3><p>${members.map((m: string) => '@' + esc(m)).join(', ')}</p>` + (r.ok
+        ? `<table><thead><tr><th>Place</th><th>Member</th><th>Average place</th><th>Respect</th></tr></thead><tbody>${r.results.map((x: any) => `<tr><td>${x.place}</td><td>@${esc(x.user)}</td><td>${x.avg}</td><td>${x.respect}</td></tr>`).join('')}</tbody></table><p class="muted small">So far: ${r.voters.length} of ${members.length} ranked. Results count once rankings close.</p>`
+        : `<p class="muted">${esc(r.reason)}.</p>`);
+      if (ci.state === 'open') sec.appendChild(rankBuilder(members, ci.html_url));
+      box.appendChild(sec);
+    }
+    const foot = document.createElement('p');
+    foot.className = 'muted small';
+    foot.textContent = `Awards by place: ${AWARDS.join(', ')}. Test rounds: Respect is not minted.`;
+    box.appendChild(foot);
+  }
+
+  load().catch((e) => { box.innerHTML = `<p>Could not load this week from GitHub (${esc(e.message)}). Try again in a minute.</p>`; });
+</script>
+
+<style>
+  .lede { font-size: 1.1rem; }
+  .steps { padding-left: 1.2rem; }
+  .steps li { margin: 0.3rem 0; }
+  .muted { opacity: 0.75; }
+  .small { font-size: 0.875rem; }
+  :global(#af .subs) { list-style: none; padding: 0; }
+  :global(#af .subs li) { border: 1px solid var(--border, #333); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
+  :global(#af .subs p) { margin: 0.3rem 0 0; }
+  :global(#af .circle) { margin-top: 1.5rem; }
+  :global(#af table) { width: 100%; border-collapse: collapse; }
+  :global(#af th), :global(#af td) { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border, #333); }
+  :global(#af .rank ol) { padding-left: 1.2rem; }
+  :global(#af .rank li) { display: flex; gap: 0.5rem; align-items: center; margin: 0.35rem 0; flex-wrap: wrap; }
+  :global(#af .rank li span) { flex: 1; min-width: 8rem; }
+  :global(#af button), :global(#af .btn) { min-height: 44px; min-width: 44px; padding: 0 0.9rem; border-radius: 8px; border: 1px solid var(--orange, #E55611); background: transparent; color: inherit; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+  :global(#af button:disabled) { opacity: 0.35; cursor: default; }
+  :global(#af .post) { background: var(--orange, #E55611); color: #fff; margin-top: 0.5rem; }
+  :global(#af .line) { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
