@@ -1,31 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 // Async fractal on the web (Zaal, 8 Dec 2026: "Can they do it on website", "start with no
-// Blockchain", "having it on GitHub for now", Telegram 29982 to 30006). The page reads the week straight from GitHub's
+// Blockchain", "having it on GitHub for now", Telegram 29982 to 30006). The page reads the rounds straight from GitHub's
 // public API. Posting goes through the person's own GitHub account (the rank
 // button copies the line, and they paste it on GitHub), so this site holds no keys and stores nothing.
 const REPO = 'bettercallzaal/DJ-ZAO';
 ---
-<BaseLayout title="Async fractal" membersOnly={false} description="The weekly Respect Game without the live call. Post what you did, then rank your circle, on your own time.">
+<BaseLayout title="Async fractal" membersOnly={false} description="The monthly Respect Game without the live call. Post what you did, then rank your circle, on your own time.">
   <h1>Async fractal: DJ ZAO</h1>
-  <p class="lede">The Monday Respect Game, on your own time. Post what you did for DJ ZAO this week. When submissions close, you are put in a circle of 3 to 6 and rank everyone in it. No wallet, no blockchain: results are kept on GitHub.</p>
+  <p class="lede">The Monday Respect Game, on your own time. Post what you did for DJ ZAO any time this month. When the month closes, you are put in a circle of 3 to 6 and rank everyone in it. No wallet, no blockchain: results are kept on GitHub.</p>
 
   <ol class="steps">
-    <li><strong>Post.</strong> Say what you did this week, with links.</li>
+    <li><strong>Post.</strong> Say what you did this month, with links. Post as often as you like, it all counts together.</li>
     <li><strong>Circle.</strong> Everyone who posted is split into circles of 3 to 6. The organiser sits out, and it takes at least 3 people.</li>
     <li><strong>Rank.</strong> Put your circle in order, best first, yourself included.</li>
     <li><strong>Result.</strong> Average place decides. Awards: 110, 68, 42, 26, 16, 10.</li>
   </ol>
 
   <div id="af" data-repo={REPO}>
-    <p class="muted">Loading this week...</p>
+    <p class="muted">Loading the rounds...</p>
   </div>
 
   <p class="muted small">You need a free GitHub account to post. How it works in full: <a href="https://github.com/ZAODEVZ/ZAOfractal/tree/main/async">async/README.md</a>.</p>
 </BaseLayout>
 
 <script>
-  import { submissions, tally, AWARDS, closesAt, onTime, circlesOf } from '../../../async/lib.mjs';
+  import { submissions, tally, AWARDS, closesAt, onTime, circlesOf, monthName, monthOf } from '../../../async/lib.mjs';
 
   const box = document.getElementById('af') as HTMLElement;
   const repo = box.dataset.repo as string;
@@ -40,6 +40,7 @@ const REPO = 'bettercallzaal/DJ-ZAO';
       if (part.length < 100) return out;
     }
   };
+  const when = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' Eastern';
   const isClosed = (iso: string | null) => !!iso && Date.now() > Date.parse(iso);
   const esc = (s: string) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
   const toComments = (list: any[]) => list.map((c) => ({ user: c.user?.login, body: c.body, at: c.updated_at || c.created_at }));
@@ -71,28 +72,25 @@ const REPO = 'bettercallzaal/DJ-ZAO';
     return wrap;
   }
 
-  async function load() {
-    const issues: any[] = await all('issues?labels=async-fractal&state=all');
-    const weeks = issues.filter((i) => !i.pull_request && /async fractal: week \d+$/i.test(i.title))
-      .sort((a, b) => Number(b.title.match(/(\d+)$/)[1]) - Number(a.title.match(/(\d+)$/)[1]));
-    if (!weeks.length) { box.innerHTML = '<p>Week 1 has not opened yet. Check back soon.</p>'; return; }
-    const week = weeks[0];
-    const n = Number(week.title.match(/(\d+)$/)[1]);
-    const circles = circlesOf(issues, week.number);
-    const weekCloses = closesAt(week.body);
-    const subs = submissions(onTime(toComments(await all(`issues/${week.number}/comments`)), weekCloses), { exclude: [week.user?.login] });
+  async function showRound(round: any, issues: any[]) {
+    const part = document.createElement('section');
+    part.className = 'round';
+    const circles = circlesOf(issues, round.number);
+    const closes = closesAt(round.body);
+    const subs = submissions(onTime(toComments(await all(`issues/${round.number}/comments`)), closes), { exclude: [round.user?.login] });
 
-    let html = `<h2>Week ${n}</h2>`;
-    if (!circles.length && isClosed(weekCloses)) {
+    let html = `<h2>${esc(monthName(monthOf(round.title)))}</h2>`;
+    if (!circles.length && isClosed(closes)) {
       html += '<p>Submissions are closed. Circles open next.</p>';
     } else if (!circles.length) {
-      html += `<p>Submissions are open. <a class="btn" href="${week.html_url}#new_comment_field" target="_blank" rel="noopener">Post what you did</a></p>`;
+      html += `<p>Posting is open${closes ? ` until ${esc(when(closes))}` : ''}. <a class="btn" href="${round.html_url}#new_comment_field" target="_blank" rel="noopener">Post what you did</a></p>`;
     } else {
       html += `<p>Submissions are closed. ${circles.length} circle${circles.length > 1 ? 's' : ''} below.</p>`;
     }
     html += `<h3>What people did (${subs.length})</h3>`;
-    html += subs.length ? `<ul class="subs">${subs.map((s) => `<li><strong>@${esc(s.user)}</strong><p>${esc(s.body).slice(0, 600).replace(/\n/g, '<br>')}</p></li>`).join('')}</ul>` : '<p class="muted">No posts yet. Be the first.</p>';
-    box.innerHTML = html;
+    html += subs.length ? `<ul class="subs">${subs.map((s) => `<li><strong>@${esc(s.user)}</strong><p>${esc(s.body.slice(0, 3000)).replace(/\n/g, '<br>')}</p></li>`).join('')}</ul>` : '<p class="muted">No posts yet. Be the first.</p>';
+    part.innerHTML = html;
+    box.appendChild(part);
 
     for (const ci of circles) {
       const members = ((ci.body || '').match(/^Members: (.+)$/m)?.[1].match(/@[\w-]+/g) || []).map((m: string) => m.slice(1).toLowerCase());
@@ -105,15 +103,25 @@ const REPO = 'bettercallzaal/DJ-ZAO';
         ? `<table><thead><tr><th>Place</th><th>Member</th><th>Average place</th><th>Respect</th></tr></thead><tbody>${r.results.map((x: any) => `<tr><td>${x.place}</td><td>@${esc(x.user)}</td><td>${x.avg}</td><td>${x.respect}</td></tr>`).join('')}</tbody></table><p class="muted small">${r.voters.length} of ${members.length} ranked. ${done ? 'Rankings are closed.' : 'This can change until rankings close.'}</p>`
         : `<p class="muted">${esc(r.reason)}.</p>`);
       if (ci.state === 'open' && !done) sec.appendChild(rankBuilder(members, ci.html_url));
-      box.appendChild(sec);
+      part.appendChild(sec);
     }
+  }
+
+  async function load() {
+    const issues: any[] = await all('issues?labels=async-fractal&state=all');
+    const rounds = issues.filter((i) => !i.pull_request && monthOf(i.title))
+      .sort((a, b) => monthOf(b.title)!.localeCompare(monthOf(a.title)!));
+    if (!rounds.length) { box.innerHTML = '<p>The first round has not opened yet. Check back soon.</p>'; return; }
+    box.innerHTML = '';
+    // The newest round, and the one before it, whose circles rank while the new one takes posts.
+    for (const round of rounds.slice(0, 2)) await showRound(round, issues);
     const foot = document.createElement('p');
     foot.className = 'muted small';
     foot.textContent = `Awards by place: ${AWARDS.join(', ')}. Test rounds: Respect is not minted.`;
     box.appendChild(foot);
   }
 
-  load().catch((e) => { box.innerHTML = `<p>Could not load this week from GitHub (${esc(e.message)}). Try again in a minute.</p>`; });
+  load().catch((e) => { box.innerHTML = `<p>Could not load the rounds from GitHub (${esc(e.message)}). Try again in a minute.</p>`; });
 </script>
 
 <style>
@@ -125,6 +133,7 @@ const REPO = 'bettercallzaal/DJ-ZAO';
   :global(#af .subs) { list-style: none; padding: 0; }
   :global(#af .subs li) { border: 1px solid var(--border, #333); border-radius: 8px; padding: 0.75rem 1rem; margin: 0.5rem 0; overflow-wrap: anywhere; }
   :global(#af .subs p) { margin: 0.3rem 0 0; }
+  :global(#af .round + .round) { margin-top: 3rem; }
   :global(#af .circle) { margin-top: 1.5rem; }
   :global(#af table) { width: 100%; border-collapse: collapse; }
   :global(#af th), :global(#af td) { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border, #333); }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { submissions, circleSizes, makeCircles, parseRanking, validRanking, tally, AWARDS, circleBody, closesAt, onTime, circlesOf } from './lib.mjs';
+import { submissions, circleSizes, makeCircles, parseRanking, validRanking, tally, AWARDS, circleBody, closesAt, onTime, circlesOf, monthName, monthOf } from './lib.mjs';
 
-test('submissions: latest per person, bots and organiser out, empty bodies out', () => {
+test('submissions: all posts per person together, bots and organiser out, empty bodies out', () => {
     const s = submissions([
         { user: 'Ana', body: 'first', at: '2026-12-09T10:00Z' },
         { user: 'ana', body: 'second', at: '2026-12-09T11:00Z' },
@@ -11,7 +11,7 @@ test('submissions: latest per person, bots and organiser out, empty bodies out',
         { user: 'ben', body: '   ', at: '2026-12-09T11:00Z' },
         { user: 'cleo', body: 'mix 3 up', at: '2026-12-09T09:00Z' },
     ], { exclude: ['@Zaal'] });
-    assert.deepEqual(s.map((x) => [x.user, x.body]), [['ana', 'second'], ['cleo', 'mix 3 up']]);
+    assert.deepEqual(s.map((x) => [x.user, x.body]), [['ana', 'first\n\nsecond'], ['cleo', 'mix 3 up']]);
 });
 
 test('circleSizes: at most 6, balanced, none under 3 people', () => {
@@ -76,9 +76,9 @@ test('tally: ties go to more first places, then login', () => {
 });
 
 test('circleBody names every member and the awards', () => {
-    const b = circleBody({ project: 'DJ ZAO', week: 1, circle: 2, members: ['ana', 'ben', 'cleo'], deadline: 'Sun 20 Dec, 6:00 PM Eastern', closes: '2026-12-20T23:00:00.000Z', weekIssue: 7 });
+    const b = circleBody({ project: 'DJ ZAO', round: 'December 2026', circle: 2, members: ['ana', 'ben', 'cleo'], deadline: 'Sun 20 Dec, 6:00 PM Eastern', closes: '2026-12-20T23:00:00.000Z', roundIssue: 7 });
     assert.equal(closesAt(b), '2026-12-20T23:00:00.000Z');
-    assert.deepEqual(circlesOf([{ number: 8, title: 'DJ ZAO async fractal: week 1, circle 2', body: b }], 7).length, 1);
+    assert.deepEqual(circlesOf([{ number: 8, title: 'DJ ZAO async fractal: December 2026, circle 2', body: b }], 7).length, 1);
     assert.match(b, /rank: @ana @ben @cleo/);
     assert.match(b, /110, 68, 42 Respect/);
 });
@@ -90,8 +90,8 @@ test('onTime: late posts, late edits and undated comments do not count', () => {
     assert.equal(closesAt('Submissions close soon.'), null);
 });
 
-test('circlesOf: two issues for the same week number never share circles', () => {
-    const c = (number, week) => ({ number, title: 'X async fractal: week 1, circle 1', body: `Members: @a\nWeek issue: #${week}` });
+test('circlesOf: two issues for the same month never share circles', () => {
+    const c = (number, round) => ({ number, title: 'X async fractal: December 2026, circle 1', body: `Members: @a\nRound issue: #${round}` });
     assert.deepEqual(circlesOf([c(9, 2), c(8, 1), { ...c(7, 1), pull_request: {} }], 1).map((i) => i.number), [8]);
 });
 
@@ -103,4 +103,11 @@ test('tally: a later ranking that misses a name leaves the last complete one sta
     ]);
     assert.equal(r.order[0], 'cleo');
     assert.equal(r.voters.length, 2);
+});
+
+test('monthName and monthOf: a round title and its key go both ways', () => {
+    assert.equal(monthName('2026-12'), 'December 2026');
+    assert.equal(monthOf('DJ ZAO async fractal: January 2027'), '2027-01');
+    for (const bad of ['2026-13', '1', '', null]) assert.equal(monthName(bad), null);
+    for (const bad of ['DJ ZAO async fractal: December 2026, circle 1', 'X async fractal: week 1', null]) assert.equal(monthOf(bad), null);
 });
