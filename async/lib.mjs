@@ -19,6 +19,29 @@ export const MAX_CIRCLE = 6;
 const norm = (u) => String(u || '').trim().replace(/^@/, '').toLowerCase();
 const isLogin = (u) => /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/.test(u);
 
+// Every week and circle issue carries one machine-readable line, "Closes: <ISO time>".
+export function closesAt(body) {
+    const m = String(body || '').match(/^Closes: (\S+)\s*$/m);
+    const t = m ? Date.parse(m[1]) : NaN;
+    return Number.isNaN(t) ? null : new Date(t).toISOString();
+}
+
+// Comments posted or last edited after closing do not count. at = the comment's last edit time.
+export function onTime(comments, closes) {
+    const list = Array.isArray(comments) ? comments : [];
+    if (!closes) return list;
+    const end = Date.parse(closes);
+    return list.filter((c) => Date.parse(c && c.at) <= end);
+}
+
+// The circle issues that belong to one week issue. Matched by the week issue's number, not the
+// week number, so two issues titled "week 1" never share circles.
+export function circlesOf(issues, weekIssue) {
+    return (issues || [])
+        .filter((i) => !i.pull_request && /, circle \d+$/i.test(i.title || '') && Number(String(i.body || '').match(/^Week issue: #(\d+)\s*$/m)?.[1]) === Number(weekIssue))
+        .sort((a, b) => a.number - b.number);
+}
+
 // Submissions from the week issue's comments: the latest comment per person, bots and the
 // organiser left out. comments: [{ user, body, at }] (at = ISO time).
 export function submissions(comments, { exclude = [] } = {}) {
@@ -117,7 +140,7 @@ export function tally(members, comments) {
 }
 
 // Plain-words lines for the circle issue body and the week summary.
-export function circleBody({ project, week, circle, members, deadline }) {
+export function circleBody({ project, week, circle, members, deadline, closes, weekIssue }) {
     return [
         `${project} async fractal, week ${week}, circle ${circle}.`,
         '',
@@ -129,7 +152,10 @@ export function circleBody({ project, week, circle, members, deadline }) {
         `rank: ${members.map((m) => '@' + m).join(' ')}`,
         '```',
         '',
-        `Rankings close ${deadline}. Your latest comment counts. More than half the circle must rank for a result.`,
+        `Rankings close ${deadline}. Your latest complete ranking counts: one that misses or repeats a name is skipped. Anything posted or edited after closing does not count. More than half the circle must rank for a result.`,
         `Awards by place: ${AWARDS.slice(0, members.length).join(', ')} Respect.`,
+        '',
+        `Closes: ${closes}`,
+        `Week issue: #${weekIssue}`,
     ].join('\n');
 }
