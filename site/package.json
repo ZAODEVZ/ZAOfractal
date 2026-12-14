@@ -12,15 +12,15 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/sitemap": "^3.7.7",
-    "@shikijs/transformers": "^4.6.0",
-    "astro": "^7.4.14",
+    "@shikijs/transformers": "^4.6.1",
+    "astro": "^7.5.0",
     "astro-og-canvas": "^0.13.3",
     "astro-pagefind": "^2.0.1",
     "canvaskit-wasm": "^0.42.0",
     "hast-util-from-html": "^2.1.0",
-    "marked": "^18.4.0",
+    "marked": "^18.4.1",
     "pagefind": "^1.6.0",
     "sanitize-html": "^2.18.2",
     "unist-util-visit": "^5.2.0"
