@@ -27,11 +27,11 @@ tier: DEEP
 
 | # | Tool | One-liner | Cost | License | Sub-doc |
 |---|---|---|---|---|---|
-| 1 | Polis | Voting + clustering. The original. Used in Taiwan 2015 (Uber consensus, 92% safety agreement). | Free, OSS | AGPL | [657a](./657a-polis/) |
-| 2 | Context Engine | Polis math + passkey 1-step login + AI question generation from meeting audio. Charles Thompson SF, vibe-coded. | Free demo | Web3 rails, OSS-leaning | [657b](./657b-context-engine/) |
-| 3 | Agora Citizen Network | Conversational Polis-style with ZK Proof of Passport for sybil resistance + AI cluster naming. By ZKorum. | Free, OSS | Open source | [657c](./657c-agora-citizen/) |
-| 4 | dembrane | QR-code-on-table audio listen + multilingual transcribe + anonymize. Netherlands BV, GDPR + ISO 27001. | Paid (sponsor available) | Source-available, transitioning OSS | [657d](./657d-dembrane/) |
-| 5 | RadxChange QV | Quadratic voting ballot. 99 voice credits, unique per-voter links. New "liquid funnel" UI in vibe-coded prototype. | Free, OSS | Open source | [657e](./657e-radxchange-quadratic-voting/) |
+| 1 | Polis | Voting + clustering. The original. Used in Taiwan 2015 (Uber consensus, 92% safety agreement). | Free, OSS | AGPL | 657a |
+| 2 | Context Engine | Polis math + passkey 1-step login + AI question generation from meeting audio. Charles Thompson SF, vibe-coded. | Free demo | Web3 rails, OSS-leaning | 657b |
+| 3 | Agora Citizen Network | Conversational Polis-style with ZK Proof of Passport for sybil resistance + AI cluster naming. By ZKorum. | Free, OSS | Open source | 657c |
+| 4 | dembrane | QR-code-on-table audio listen + multilingual transcribe + anonymize. Netherlands BV, GDPR + ISO 27001. | Paid (sponsor available) | Source-available, transitioning OSS | 657d |
+| 5 | RadxChange QV | Quadratic voting ballot. 99 voice credits, unique per-voter links. New "liquid funnel" UI in vibe-coded prototype. | Free, OSS | Open source | 657e |
 
 ## The Plural Magic - What Connects All Five
 
@@ -83,7 +83,7 @@ These were captured live in the transcript and should be tracked outside this do
 
 ## The Other Linked Tweet - M4K070 (Takemiya)
 
-Zaal also sent `https://x.com/M4K070/status/2053960779825852422` in the same /zao-research prompt. This is Makoto Takemiya / Soramitsu's article "BLOCKCHAIN AS THE GEOPOLITICAL MONETARY SUBSTRATE" - covered separately in [Doc 658](../../business/658-takemiya-blockchain-geopolitical-monetary-substrate/). It's adjacent but a different topic (sovereign monetary infra vs deliberation infra). Both pieces share the deeper theme: **public infrastructure for collective decisions** - one for talking, one for transacting.
+Zaal also sent `https://x.com/M4K070/status/2053960779825852422` in the same /zao-research prompt. This is Makoto Takemiya / Soramitsu's article "BLOCKCHAIN AS THE GEOPOLITICAL MONETARY SUBSTRATE" - covered separately in Doc 658. It's adjacent but a different topic (sovereign monetary infra vs deliberation infra). Both pieces share the deeper theme: **public infrastructure for collective decisions** - one for talking, one for transacting.
 
 ## Where ZAO Already Has Comparable Surfaces
 

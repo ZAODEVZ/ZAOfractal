@@ -38,9 +38,9 @@ A single chronology of the fractal-governance movement, from Larimer's first blo
 
 ## What is *not* on this timeline
 
-- Roy Fractal, Fractal Hispano, Alien Worlds Fractal, Aquadac, EOS Respect, ZEOS Fractal - all founded around 2022 in the wave following Fractally's launch. They run on their own schedules and have not been milestone-dated here. See [10-fractal-communities-directory.md](10-fractal-communities-directory.md).
+- Roy Fractal, Fractal Hispano, Alien Worlds Fractal, Aquadac, EOS Respect, ZEOS Fractal - all founded around 2022 in the wave following Fractally's launch. They run on their own schedules and have not been milestone-dated here. See [10-fractal-communities-directory.md](/reference/10-fractal-communities-directory).
 - Internal Optimystics repo commits, ZAO research docs, individual session-by-session ZAO Fractal events. The timeline focuses on **public, external-facing milestones**.
 
 ## Validation note
 
-The pre-2024 entries (Larimer's books, Fractally announcement, Eden on EOS election dates, Genesis Fractal stats) were independently verified May 21, 2026 against primary sources (Amazon, Medium, edenfractal.com, hive.blog). The 2024+ entries are sourced from ZAO's internal research library and on-chain data. See [15-sources.md](15-sources.md).
+The pre-2024 entries (Larimer's books, Fractally announcement, Eden on EOS election dates, Genesis Fractal stats) were independently verified May 21, 2026 against primary sources (Amazon, Medium, edenfractal.com, hive.blog). The 2024+ entries are sourced from ZAO's internal research library and on-chain data. See [15-sources.md](/reference/15-sources).

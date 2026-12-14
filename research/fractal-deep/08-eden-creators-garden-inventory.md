@@ -138,9 +138,9 @@ UNKNOWN: most Garden articles are described as "draft" by SingJoy himself; for e
 
 ## Also See
 
-- [Doc 04 - Optimystics tools survey](04-optimystics-tools-survey.md) - the canonical tool catalog (10 tools + verdicts). This doc 08 extends 04 with the Garden-surfaced experimental layer.
-- [Doc 02 - Eden Fractal full history](02-eden-fractal-full-history.md) - the lineage 08 sits inside
-- [Doc 07 - Larimer essays + academic bibliography](07-larimer-essays-academic-bibliography.md) - related theoretical reference
+- [Doc 04 - Optimystics tools survey](/research/fractal-deep/04-optimystics-tools-survey) - the canonical tool catalog (10 tools + verdicts). This doc 08 extends 04 with the Garden-surfaced experimental layer.
+- [Doc 02 - Eden Fractal full history](/research/fractal-deep/02-eden-fractal-full-history) - the lineage 08 sits inside
+- [Doc 07 - Larimer essays + academic bibliography](/research/fractal-deep/07-larimer-essays-academic-bibliography) - related theoretical reference
 
 ---
 
