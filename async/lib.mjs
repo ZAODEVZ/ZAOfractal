@@ -1,8 +1,8 @@
-// Async fractal: the weekly Respect Game without a live call.
+// Async fractal: the monthly Respect Game without a live call.
 //
-// One week runs in three steps, all on GitHub:
-//   1. Submit: a "week" issue in the project repo (DJ ZAO first). Each person comments what they
-//      did that week, with links to their PRs, mixes or posts. One comment per person counts (the latest).
+// One round covers one calendar month and runs in three steps, all on GitHub:
+//   1. Submit: a round issue in the project repo (DJ ZAO first). Each person comments what they
+//      did that month, with links to their PRs, mixes or posts. All of a person's comments count together.
 //   2. Circles: everyone who submitted is split into circles of 3 to 6. Each circle gets its own issue.
 //   3. Rank: in their circle issue, each member posts one line, best first, naming every member
 //      including themselves:  rank: @ana @ben @cleo @dev
@@ -19,7 +19,22 @@ export const MAX_CIRCLE = 6;
 const norm = (u) => String(u || '').trim().replace(/^@/, '').toLowerCase();
 const isLogin = (u) => /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/.test(u);
 
-// Every week and circle issue carries one machine-readable line, "Closes: <ISO time>".
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// "2026-12" to "December 2026"; null when it is not a month.
+export function monthName(key) {
+    const m = String(key || '').match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+    return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : null;
+}
+
+// "DJ ZAO async fractal: December 2026" to "2026-12"; null for circles and anything else.
+export function monthOf(title) {
+    const m = String(title || '').match(/async fractal: ([A-Z][a-z]+) (\d{4})$/);
+    const i = m ? MONTHS.indexOf(m[1]) : -1;
+    return i < 0 ? null : `${m[2]}-${String(i + 1).padStart(2, '0')}`;
+}
+
+// Every round and circle issue carries one machine-readable line, "Closes: <ISO time>".
 export function closesAt(body) {
     const m = String(body || '').match(/^Closes: (\S+)\s*$/m);
     const t = m ? Date.parse(m[1]) : NaN;
@@ -34,30 +49,31 @@ export function onTime(comments, closes) {
     return list.filter((c) => Date.parse(c && c.at) <= end);
 }
 
-// The circle issues that belong to one week issue. Matched by the week issue's number, not the
-// week number, so two issues titled "week 1" never share circles.
-export function circlesOf(issues, weekIssue) {
+// The circle issues that belong to one round issue. Matched by the round issue's number, not
+// its month, so two issues for the same month never share circles.
+export function circlesOf(issues, roundIssue) {
     return (issues || [])
-        .filter((i) => !i.pull_request && /, circle \d+$/i.test(i.title || '') && Number(String(i.body || '').match(/^Week issue: #(\d+)\s*$/m)?.[1]) === Number(weekIssue))
+        .filter((i) => !i.pull_request && /, circle \d+$/i.test(i.title || '') && Number(String(i.body || '').match(/^Round issue: #(\d+)\s*$/m)?.[1]) === Number(roundIssue))
         .sort((a, b) => a.number - b.number);
 }
 
-// Submissions from the week issue's comments: the latest comment per person, bots and the
+// Submissions from the round issue's comments: one per person, all their comments joined oldest first, bots and the
 // organiser left out. comments: [{ user, body, at }] (at = ISO time).
 export function submissions(comments, { exclude = [] } = {}) {
     const skip = new Set(exclude.map(norm));
-    const latest = new Map();
-    for (const c of Array.isArray(comments) ? comments : []) {
+    const byUser = new Map();
+    const sorted = (Array.isArray(comments) ? [...comments] : []).sort((a, b) => String((a && a.at) || '').localeCompare(String((b && b.at) || '')));
+    for (const c of sorted) {
         const user = norm(c && c.user);
         const body = String((c && c.body) || '').trim();
         if (!isLogin(user) || skip.has(user) || user.endsWith('[bot]') || !body) continue;
-        const prev = latest.get(user);
-        if (!prev || String(c.at || '') >= String(prev.at || '')) latest.set(user, { user, body, at: c.at || null });
+        const prev = byUser.get(user);
+        byUser.set(user, { user, body: prev ? `${prev.body}\n\n${body}` : body, at: c.at || null });
     }
-    return [...latest.values()].sort((a, b) => a.user.localeCompare(b.user));
+    return [...byUser.values()].sort((a, b) => a.user.localeCompare(b.user));
 }
 
-// A small seeded random (mulberry32), so a week's circles can be checked by anyone with the seed.
+// A small seeded random (mulberry32), so a round's circles can be checked by anyone with the seed.
 export function seeded(seed) {
     let h = 1779033703 ^ String(seed).length;
     for (const ch of String(seed)) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = (h << 13) | (h >>> 19); }
@@ -71,7 +87,7 @@ export function seeded(seed) {
 }
 
 // How many people sit in each circle: as few circles as possible with no circle over 6,
-// sizes differ by at most one. Fewer than 3 people: no circles (the week has no game).
+// sizes differ by at most one. Fewer than 3 people: no circles (the round has no game).
 export function circleSizes(n) {
     if (!Number.isInteger(n) || n < MIN_CIRCLE) return [];
     const count = Math.ceil(n / MAX_CIRCLE);
@@ -139,14 +155,14 @@ export function tally(members, comments) {
     return { ok: true, voters, order, results };
 }
 
-// Plain-words lines for the circle issue body and the week summary.
-export function circleBody({ project, week, circle, members, deadline, closes, weekIssue }) {
+// Plain-words lines for the circle issue body and the round summary.
+export function circleBody({ project, round, circle, members, deadline, closes, roundIssue }) {
     return [
-        `${project} async fractal, week ${week}, circle ${circle}.`,
+        `${project} async fractal, ${round}, circle ${circle}.`,
         '',
         `Members: ${members.map((m) => '@' + m).join(' ')}`,
         '',
-        'Read each member\'s submission on the week issue. Then post one comment, best first, naming every member including yourself:',
+        'Read each member\'s posts on the round issue. Then post one comment, best first, naming every member including yourself:',
         '',
         '```',
         `rank: ${members.map((m) => '@' + m).join(' ')}`,
@@ -156,6 +172,6 @@ export function circleBody({ project, week, circle, members, deadline, closes, w
         `Awards by place: ${AWARDS.slice(0, members.length).join(', ')} Respect.`,
         '',
         `Closes: ${closes}`,
-        `Week issue: #${weekIssue}`,
+        `Round issue: #${roundIssue}`,
     ].join('\n');
 }
