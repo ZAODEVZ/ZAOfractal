@@ -24,11 +24,11 @@ const rows = EVENTS.map((e) => ({ ...e, next: nextStart(e, now) })).filter((e) =
 
   <ul class="cal">
     {rows.map((e) => (
-      <li>
+      <li data-id={e.id}>
         <div class="when">
           <strong>{e.weekly ? DAY[e.weekly] : 'Once'}</strong>
-          <span>Next: {et(e.next!)} ET</span>
-          <span class="local muted" data-ms={e.next}></span>
+          <span class="next" data-id={e.id}>Next: {et(e.next!)} ET</span>
+          <span class="local muted" data-id={e.id}></span>
         </div>
         <div class="what">
           <h2><a href={e.link} target="_blank" rel="noopener noreferrer">{e.title}</a></h2>
@@ -58,9 +58,19 @@ const rows = EVENTS.map((e) => ({ ...e, next: nextStart(e, now) })).filter((e) =
 </style>
 
 <script>
-  const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-  for (const el of document.querySelectorAll<HTMLElement>('.local[data-ms]')) {
-    const ms = Number(el.dataset.ms);
-    if (Number.isFinite(ms)) el.textContent = `Your time: ${fmt.format(new Date(ms))}`;
+  // The page is built once, so work out each next time here, when it opens.
+  import { EVENTS, nextStart } from "../lib/calendar";
+  const etFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const localFmt = new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const now = Date.now();
+  for (const e of EVENTS) {
+    const next = nextStart(e, now);
+    const row = document.querySelector<HTMLElement>(`li[data-id="${e.id}"]`);
+    if (!row) continue;
+    if (next === null) { row.hidden = true; continue; }
+    const n = row.querySelector<HTMLElement>(".next");
+    const l = row.querySelector<HTMLElement>(".local");
+    if (n) n.textContent = `Next: ${etFmt.format(new Date(next))} ET`;
+    if (l) l.textContent = `Your time: ${localFmt.format(new Date(next))}`;
   }
 </script>
