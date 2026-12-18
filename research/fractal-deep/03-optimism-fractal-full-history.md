@@ -558,9 +558,9 @@ Most DAO governance is binary: voting on Discord, then a multisig executes. Opti
 
 ### FULL (Complete, Verified)
 
-1. [06-optimism-fractal.md](/Users/zaalpanthaki/Documents/ZAOfractal/reference/06-optimism-fractal.md) - Official shallow reference, key facts verified [FULL]
-2. [02-live-communities-deep.md](/Users/zaalpanthaki/Documents/ZAOfractal/research/02-live-communities-deep.md) - Deep dive on OF pause, post-mortem analysis [FULL]
-3. [07-zao-fractal-distinctness.md](/Users/zaalpanthaki/Documents/ZAOfractal/research/whitepaper-foundations/07-zao-fractal-distinctness.md) - ZAO's position as OF's successor on Optimism [FULL]
+1. [06-optimism-fractal.md](/reference/06-optimism-fractal) - Official shallow reference, key facts verified [FULL]
+2. [02-live-communities-deep.md](/research/02-live-communities-deep) - Deep dive on OF pause, post-mortem analysis [FULL]
+3. [07-zao-fractal-distinctness.md](/research/whitepaper-foundations/07-zao-fractal-distinctness) - ZAO's position as OF's successor on Optimism [FULL]
 4. **optimismfractal.com** - Official website, pause announcement and basic facts [FULL]
 5. **gov.optimism.io/t/optimism-fractal-respect-game-research-into-democratic-fund-distribution/9617** - Grant proposal, six deliverables, research objectives [FULL]
 6. **gov.optimism.io/t/eden-fractal-epoch-2-implementing-fractal-decision-making-on-the-superchain/9976** - Eden Epoch 2 announcement, contextualizes OF pause [FULL]

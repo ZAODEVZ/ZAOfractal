@@ -58,12 +58,12 @@ The DEEP-tier research layer for the ZAO Fractal repo. Where `/reference/` is th
 
 | # | File | Topic | Lines | Sources |
 |---|------|-------|-------|---------|
-| 01 | [01-foundations-deep.md](01-foundations-deep.md) | Larimer + sortition history + Respect Game math + Sybil defenses + ORDAO contracts + comparative DAO frameworks | ~700 | 23 |
-| 02 | [02-live-communities-deep.md](02-live-communities-deep.md) | Roy Fractal at 700+ scale, Eden Fractal Epoch 2, Aquadac 12-week season, Optimism Fractal pause autopsy | ~400 | 10 |
-| 03 | [03-music-cignals-deep.md](03-music-cignals-deep.md) | Cignals, Fractal DJ, music DAOs that tried peer-ranked governance, what changes if ZAO ranks tracks | ~530 | 20 |
-| 04 | [04-async-identity-deep.md](04-async-identity-deep.md) | Respect.Games, Fractal Circles revival, Frapp-GH spec, identity interop landscape | ~780 | 12 |
-| 05 | [05-targeted-gap-fillers.md](05-targeted-gap-fillers.md) | Targeted fills for 3 UNKNOWNs: Roy Fractal founder (Shakruz Azirof) + facilitation, Mikael/Fractal Circles dormancy, Aquadac season themes | ~600 | 21 |
-| 06 | [06-frapp-gh-prd.md](06-frapp-gh-prd.md) | Full Product Requirements Document for Frapp-GH (GitHub-native async fractal) - build-ready spec, ~3-5 sprint days for Phase 1 MVP | ~1350 | 18 |
+| 01 | [01-foundations-deep.md](/research/01-foundations-deep) | Larimer + sortition history + Respect Game math + Sybil defenses + ORDAO contracts + comparative DAO frameworks | ~700 | 23 |
+| 02 | [02-live-communities-deep.md](/research/02-live-communities-deep) | Roy Fractal at 700+ scale, Eden Fractal Epoch 2, Aquadac 12-week season, Optimism Fractal pause autopsy | ~400 | 10 |
+| 03 | [03-music-cignals-deep.md](/research/03-music-cignals-deep) | Cignals, Fractal DJ, music DAOs that tried peer-ranked governance, what changes if ZAO ranks tracks | ~530 | 20 |
+| 04 | [04-async-identity-deep.md](/research/04-async-identity-deep) | Respect.Games, Fractal Circles revival, Frapp-GH spec, identity interop landscape | ~780 | 12 |
+| 05 | [05-targeted-gap-fillers.md](/research/05-targeted-gap-fillers) | Targeted fills for 3 UNKNOWNs: Roy Fractal founder (Shakruz Azirof) + facilitation, Mikael/Fractal Circles dormancy, Aquadac season themes | ~600 | 21 |
+| 06 | [06-frapp-gh-prd.md](/research/06-frapp-gh-prd) | Full Product Requirements Document for Frapp-GH (GitHub-native async fractal) - build-ready spec, ~3-5 sprint days for Phase 1 MVP | ~1350 | 18 |
 
 ## Sub-folders
 
@@ -76,7 +76,7 @@ The DEEP-tier research layer for the ZAO Fractal repo. Where `/reference/` is th
 | `code-walk/` | Annotated walkthroughs of the Discord bot and ORDAO Solidity contracts | Engineering onboarding, security review, fork or extension work |
 | `fractal-deep/` | End-to-end history of every fractal community + the full Optimystics tool catalog | Need depth on a specific fractal (EOS, Eden, OF) or want to know which Optimystics tools to USE/PILOT/IGNORE/ABANDON |
 
-Total in `/research/`: ~13000 lines, 420+ unique sources. Plus `/whitepaper/draft/` (Ch.1-3 first drafts, ~8200 words) - see [whitepaper/README.md](../whitepaper/README.md).
+Total in `/research/`: ~13000 lines, 420+ unique sources. Plus `/whitepaper/draft/` (Ch.1-3 first drafts, ~8200 words) - see whitepaper/README.md.
 
 ## How to navigate
 

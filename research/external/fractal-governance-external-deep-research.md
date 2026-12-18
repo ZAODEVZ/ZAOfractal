@@ -286,11 +286,11 @@ Finally, some live apps - especially `zao.frapps.xyz` and `respectgame.app` - ar
 
 ## Also See
 
-- [Doc 702](../702-respect-fractal-lineage/) - the campaign's own lineage synthesis
-- [Doc 703](../703-zao-fractal-current-state-may-2026/) - ZAO Fractal current state
-- [Doc 704](../704-eden-creators-media-ecosystem/) - Eden Creators media ecosystem
-- [Doc 109](../109-optimystics-tooling-ecosystem/) - Optimystics tooling (the orclient v1.4.4 + respectgame.app status this report corroborates)
-- [Doc 058](../058-respect-deep-dive/) - Respect token deep dive (candidate for the Fractally round-one curve note)
+- Doc 702 - the campaign's own lineage synthesis
+- Doc 703 - ZAO Fractal current state
+- Doc 704 - Eden Creators media ecosystem
+- Doc 109 - Optimystics tooling (the orclient v1.4.4 + respectgame.app status this report corroborates)
+- Doc 058 - Respect token deep dive (candidate for the Fractally round-one curve note)
 
 ## Next Actions
 

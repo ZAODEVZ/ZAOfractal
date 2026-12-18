@@ -229,6 +229,6 @@ Talking to Dan Singjoy about this is the right move — he's the person who'd co
 - [Decentralized Cross-Network Identity Management — arXiv](https://arxiv.org/pdf/2104.03277)
 - [awesome-soulbound-tokens — GitHub (Ensoul-Labs)](https://github.com/Ensoul-Labs/awesome-soulbound-tokens)
 - [Reputation Tokens: The Future of Trust in DeFi — HodlHorizon](https://hodlhorizon.com/news/rise-of-reputation-tokens-trust-collateral)
-- [Superchain ORDAO design — /research/context/superchain-ordao-crosschain.md (this repo)](../context/superchain-ordao-crosschain.md)
+- [Superchain ORDAO design — /research/context/superchain-ordao-crosschain.md (this repo)](/research/context/superchain-ordao-crosschain)
 - [ORDAO GitHub — sim31/ordao](https://github.com/sim31/ordao)
 - [ZAO OREC on Optimism — 0xcB05F9254765CA521F7698e61E0A6CA6456Be532](https://optimistic.etherscan.io/address/0xcb05f9254765ca521f7698e61e0a6ca6456be532)
