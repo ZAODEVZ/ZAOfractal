@@ -177,7 +177,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <script>
   import { randomSuffix, roomName, roomUrl, formatClock, WARN_MS } from '../lib/join.ts';
   import {
-    STAGES, CONTROLS, MAX_PEOPLE, initialState, goTo, toggle, reset, next, nextLabel, moveRank, setNames, remaining,
+    STAGES, CONTROLS, initialState, goTo, toggle, reset, next, nextLabel, moveRank, setNames, remaining,
     encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite, shareTarget,
     type RoomState, type Stage,
   } from '../lib/room.ts';
@@ -334,7 +334,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     s.src = jaasScriptUrl(appId);
     let joined = false;
     const fail = (why: string) => {
-      if (joined) return;
       try {
         api?.dispose();
       } catch {}
@@ -343,7 +342,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       showFallback(why);
       paint();
     };
-    const timeout = setTimeout(() => fail('The video did not connect within 20 seconds.'), 20_000);
+    const timeout = setTimeout(() => joined || fail('The video did not connect within 20 seconds.'), 20_000);
     s.onerror = () => fail('The video service could not be loaded.');
     s.onload = () => {
       const Api = (window as any).JitsiMeetExternalAPI;
@@ -362,12 +361,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       api.addListener('videoMuteStatusChanged', (e: any) => setPressed('cam', !e.muted));
       api.addListener('screenSharingStatusChanged', (e: any) => setPressed('share', !!e.on));
       api.addListener('endpointTextMessageReceived', (e: any) => {
+        const incoming = decodeState(e?.data?.eventData?.text);
+        const sender = e?.data?.senderInfo?.id;
+        if (!incoming || !hostId || sender !== hostId) return;
+        lastHostMsg = Date.now(); // the 5 second repeat carries no change, but the host is there
         const before = state.seq;
-        state = acceptFromHost(state, decodeState(e?.data?.eventData?.text), e?.data?.senderInfo?.id, hostId);
-        if (state.seq !== before) {
-          lastHostMsg = Date.now();
-          paint();
-        }
+        state = acceptFromHost(state, incoming, sender, hostId);
+        if (state.seq !== before) paint();
       });
     };
     document.head.append(s);
@@ -381,7 +381,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       const people = (main?.participants || []) as { id: string; displayName?: string; role?: string }[];
       hostId = people.find((p) => p.role === 'moderator')?.id ?? null;
       if (isHost) {
-        state = setNames(state, people.map((p) => p.displayName || 'Guest').slice(0, MAX_PEOPLE));
+        state = setNames(state, people.map((p) => ({ id: p.id, name: p.displayName || 'Guest' })));
         broadcast();
       }
       paint();

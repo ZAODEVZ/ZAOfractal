@@ -14,6 +14,8 @@ export interface RoomState {
   stage: Stage;
   who: number;
   names: string[];
+  /** who each name is (participant id), so two people with one name stay two people; not sent to guests */
+  ids?: string[];
   rank: number[];
   /** ms left on the clock when it was last paused or reset */
   left: number;
@@ -90,14 +92,36 @@ export function moveRank(s: RoomState, i: number, d: -1 | 1): RoomState {
   return bump(s, { rank: r });
 }
 
-/** Rebuild the people list when someone joins or leaves, keeping the order of those still here. */
-export function setNames(s: RoomState, names: string[]): RoomState {
-  const n = cleanNames(names);
-  const kept = s.rank.map((i) => s.names[i]).filter((x) => n.includes(x));
-  const order = [...kept, ...n.filter((x) => !kept.includes(x))];
-  const speaker = s.names[s.who];
-  const who = Math.max(0, n.indexOf(speaker));
-  return bump(s, { names: n, rank: order.map((x) => n.indexOf(x)), who });
+/** Keys for names typed by hand: the second "Guest" is a different person from the first. */
+function nameKeys(names: string[]): string[] {
+  const seen = new Map<string, number>();
+  return names.map((n) => {
+    const k = seen.get(n) ?? 0;
+    seen.set(n, k + 1);
+    return `${n}\n${k}`;
+  });
+}
+
+/**
+ * Rebuild the people list when someone joins or leaves, keeping the order of those still here.
+ * People from the call carry their participant id; names typed by hand are plain strings.
+ */
+export function setNames(s: RoomState, people: (string | { id: string; name: string })[]): RoomState {
+  const n: string[] = [];
+  const given: string[] = [];
+  for (const p of people) {
+    const [name] = cleanNames([typeof p === 'string' ? p : p.name]);
+    if (!name || n.length >= MAX_PEOPLE) continue;
+    n.push(name);
+    if (typeof p !== 'string') given.push(p.id);
+  }
+  const typed = given.length !== n.length;
+  const ids = typed ? nameKeys(n) : given;
+  const old = !typed && s.ids ? s.ids : nameKeys(s.names);
+  const kept = s.rank.map((i) => old[i]).filter((x) => ids.includes(x));
+  const order = [...kept, ...ids.filter((x) => !kept.includes(x))];
+  const who = Math.max(0, ids.indexOf(old[s.who]));
+  return bump(s, { names: n, ids, rank: order.map((x) => ids.indexOf(x)), who });
 }
 
 function timerFor(s: RoomState, now: number): Timer {
@@ -118,7 +142,8 @@ function timerFor(s: RoomState, now: number): Timer {
 export const MSG_PREFIX = 'zao-fractal-room:';
 
 export function encodeState(s: RoomState): string {
-  return MSG_PREFIX + JSON.stringify(s);
+  const { ids: _ids, ...shared } = s;
+  return MSG_PREFIX + JSON.stringify(shared);
 }
 
 /** Read a message. Returns null for anything that is not a well-formed room state. */
