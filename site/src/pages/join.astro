@@ -88,7 +88,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </section>
           <section class="fr-card" id="fr-share" hidden>
             <h2 class="fr-h">Room link for your group</h2>
-            <p class="fr-small">Send it in your group's usual place. It works for this room only and expires after the session.</p>
+            <p class="fr-small" id="fr-share-note">Send it in your group's usual place. It works for this room only and expires after the session.</p>
             <p class="fr-row"><button type="button" class="fr-btn fr-outline" id="fr-copy">Copy room link</button> <span class="fr-small" id="fr-copy-status" role="status"></span></p>
           </section>
         </aside>
@@ -178,7 +178,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   import { randomSuffix, roomName, roomUrl, formatClock, WARN_MS } from '../lib/join.ts';
   import {
     STAGES, CONTROLS, MAX_PEOPLE, initialState, goTo, toggle, reset, next, nextLabel, moveRank, setNames, remaining,
-    encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite,
+    encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite, shareTarget,
     type RoomState, type Stage,
   } from '../lib/room.ts';
   import { buildMemberMessage, randomNonce, toHex } from '../lib/member.ts';
@@ -313,6 +313,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     $('fr-fallback').hidden = false;
     $('fr-fallback-why').textContent = why + ' Use the room in a new tab, or Discord.';
     $<HTMLAnchorElement>('fr-newtab').href = roomUrl(room);
+    if (shareLink) {
+      // The host is now in the new-tab room, so the copied link goes there too (one call, not two).
+      shareLink = shareTarget(true, shareLink, roomUrl(room));
+      $('fr-share-note').textContent = 'Video moved to the room in a new tab. This link opens that room. Send it in your group\u2019s usual place.';
+      $('fr-copy-status').textContent = '';
+    }
     $<HTMLTextAreaElement>('fr-names').value = state.names.join('\n');
     $('fr-controls').hidden = true;
     $('fr-sync').textContent = 'Timer on this device only. Follow the host\u2019s timer if yours differs.';

@@ -196,6 +196,15 @@ export function inviteLink(origin: string, room: string, invite: string): string
   return `${origin}/join#room=${encodeURIComponent(room)}&invite=${encodeURIComponent(invite)}`;
 }
 
+/**
+ * The link Copy room link gives. In fallback the video on this page is gone and the host
+ * uses the public new-tab room, so the copied link must point there too, or the
+ * group splits across two calls.
+ */
+export function shareTarget(fallback: boolean, invite: string, fallbackUrl: string): string {
+  return fallback ? fallbackUrl : invite;
+}
+
 export function readInvite(hash: string): { room: string; invite: string } | null {
   const p = new URLSearchParams(String(hash || '').replace(/^#/, ''));
   const room = p.get('room') || '';

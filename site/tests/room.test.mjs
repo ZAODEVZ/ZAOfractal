@@ -141,3 +141,16 @@ test('every other page still blocks camera, microphone and outside frames', () =
     assert.doesNotMatch(h['Content-Security-Policy'], /8x8|frame-src/, p);
   }
 });
+
+test('fallback: Copy room link points at the new-tab room, not the first room', async () => {
+  const { shareTarget } = await import('../src/lib/room.ts');
+  const { roomUrl } = await import('../src/lib/join.ts');
+  const invite = inviteLink('https://example.test', ROOM, 'a.b.c');
+  assert.equal(shareTarget(false, invite, roomUrl(ROOM)), invite);
+  assert.equal(shareTarget(true, invite, roomUrl(ROOM)), 'https://meet.jit.si/' + ROOM);
+  // The page wires it: showFallback retargets the shared link to the same room as the new-tab button.
+  const page = fs.readFileSync(path.join(import.meta.dirname, '..', 'src', 'pages', 'join.astro'), 'utf8');
+  const body = page.slice(page.indexOf('function showFallback('), page.indexOf('$(\'fr-names\').addEventListener'));
+  assert.match(body, /fr-newtab'\)\.href = roomUrl\(room\)/);
+  assert.match(body, /shareLink = shareTarget\(true, shareLink, roomUrl\(room\)\)/);
+});
