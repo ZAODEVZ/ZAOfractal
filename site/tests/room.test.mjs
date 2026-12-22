@@ -113,7 +113,8 @@ test('room links: the invite rides in the fragment, and only well-formed ones ar
 
 // ---- headers: camera, microphone and 8x8 frames on /join only ----
 const vercel = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../vercel.json'), 'utf8'));
-// Vercel sources are path-to-regexp patterns; these two use only plain regex syntax, so RegExp reads them the same way.
+// Vercel sources are path-to-regexp 6 patterns. These two read the same as plain RegExp, which is checked against
+// path-to-regexp 6.1.0 by hand. Vercel itself rejects a bare modifier such as /join/? (invalid-route-source-pattern).
 const rulesFor = (p) => vercel.headers.filter((r) => new RegExp('^' + r.source + '$').test(p));
 const headersFor = (p) => Object.fromEntries(rulesFor(p).flatMap((r) => r.headers.map((h) => [h.key, h.value])));
 

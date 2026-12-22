@@ -19,7 +19,7 @@
       ]
     },
     {
-      "source": "/join/?",
+      "source": "/join(/?)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'wasm-unsafe-eval' https://8x8.vc; connect-src 'self' https://api.github.com; frame-src https://8x8.vc; manifest-src 'self'; upgrade-insecure-requests" },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
