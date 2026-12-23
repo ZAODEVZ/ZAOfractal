@@ -270,15 +270,15 @@ The Season 6 grant funded 6 research milestones:
 
 ## Also See
 
-- [56 - ORDAO & Respect Game System](../056-ordao-respect-system/README.md) - Full mechanics of weekly consensus + Fibonacci scoring
-- [58 - Respect Deep Dive](../058-respect-deep-dive/README.md) - Decay, Gini coefficient, tiers, voting mechanics
-- [102 - Fractals Page: frapps, ORDAO, ZAO Integration](../102-fractals-frapps-ordao-page/README.md) - ZAO OS integration
-- [103 - Fractal Governance Ecosystem](../103-fractal-governance-ecosystem/README.md) - Broader governance landscape
-- [109 - Optimystics Tooling Ecosystem](../109-optimystics-tooling-ecosystem/README.md) - ORDAO/orclient/frapps details
-- [114 - ZAO Fractal Live Infrastructure](../114-zao-fractal-live-infrastructure/README.md) - Current operational state
-- [306 - Eden Fractal & Optimism Fractal: Complete History](../306-eden-fractal-op-fractal-deep-history/README.md) - DEEP history + people + philosophy
-- [702 - Respect & Fractal Governance: The Complete Lineage](../702-respect-fractal-lineage/README.md) - Fractally -> Eden -> OP -> ZAO
-- [703 - ZAO Fractal: Current State (May 2026)](../703-zao-fractal-current-state-may-2026/README.md) - Live operational audit
+- [56 - ORDAO & Respect Game System](../primary-sources/ordao-respect-system.md) - Full mechanics of weekly consensus + Fibonacci scoring
+- [58 - Respect Deep Dive](../primary-sources/respect-deep-dive.md) - Decay, Gini coefficient, tiers, voting mechanics
+- 102 - Fractals Page: frapps, ORDAO, ZAO Integration - ZAO OS integration
+- 103 - Fractal Governance Ecosystem - Broader governance landscape
+- 109 - Optimystics Tooling Ecosystem - ORDAO/orclient/frapps details
+- 114 - ZAO Fractal Live Infrastructure - Current operational state
+- 306 - Eden Fractal & Optimism Fractal: Complete History - DEEP history + people + philosophy
+- 702 - Respect & Fractal Governance: The Complete Lineage - Fractally -> Eden -> OP -> ZAO
+- 703 - ZAO Fractal: Current State (May 2026) - Live operational audit
 
 ## Next Actions
 

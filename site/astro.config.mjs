@@ -10,6 +10,7 @@ import {
 import rehypeContractAddresses from './src/plugins/rehype-contract-addresses.mjs';
 import rehypeCopyButton from './src/plugins/rehype-copy-button.mjs';
 import rehypeExternalLinks from './src/plugins/rehype-external-links.mjs';
+import rehypeMdLinks from './src/plugins/rehype-md-links.mjs';
 
 // The repo lives at github.com/ZAODEVZ/ZAOfractal.
 // Public site at fractal.thezao.com.
@@ -39,7 +40,7 @@ export default defineConfig({
         transformerMetaHighlight(),
       ],
     },
-    rehypePlugins: [rehypeExternalLinks, rehypeContractAddresses, rehypeCopyButton],
+    rehypePlugins: [rehypeMdLinks, rehypeExternalLinks,rehypeContractAddresses, rehypeCopyButton],
   },
   build: {
     format: 'directory',
