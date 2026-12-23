@@ -30,7 +30,12 @@ test('other links are left alone', () => {
 test('every internal link on the built site resolves', () => {
   const pages = fs.readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
   assert.ok(pages.length > 0, 'built pages exist');
-  const isFile = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
+  // Compare names exactly: the live host is case-sensitive, Windows and macOS are not.
+  const files = new Set(
+    fs.readdirSync(dist, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => path.join(e.parentPath, e.name)),
+  );
   const broken = [];
   for (const page of pages) {
     const url = '/' + page.split(path.sep).join('/').replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
@@ -39,7 +44,7 @@ test('every internal link on the built site resolves', () => {
       const to = new URL(href.replace(/&amp;/g, '&'), 'https://fractal.thezao.com' + url);
       if (to.host !== 'fractal.thezao.com') continue;
       const file = path.join(dist, decodeURIComponent(to.pathname));
-      if (![file, path.join(file, 'index.html'), `${file}.html`].some(isFile)) broken.push(`${url} -> ${href}`);
+      if (![file, path.join(file, 'index.html'), `${file}.html`].some((f) => files.has(f))) broken.push(`${url} -> ${href}`);
     }
   }
   assert.deepEqual(broken, []);
