@@ -1,142 +1,597 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<!-- Unlisted: noindex, no nav link, not in the sitemap, hidden from Pagefind. -->
+<!-- Unlisted: noindex, no nav link, not in the sitemap, hidden from Pagefind. ORD-2428 room page. -->
 <BaseLayout
   title="Join a room"
-  description="Breakout room and speaking timers for ZAO Fractal members and invited guests."
+  description="Fractal room for ZAO members and invited guests: video, timer, speaker order and ranking."
   noindex
   membersOnly={false}
 >
-  <div data-pagefind-ignore>
-    <h1>Join a room</h1>
-    <p class="muted">
-      For ZAO members and invited guests. This page is not listed anywhere. Do not share its address
-      outside the group.
-    </p>
-
-    <h2>1. Host: make your room</h2>
-    <p>
-      One person per breakout group is the host. Pick your group number and make a room. The room name
-      gets a random ending made in your browser, so nobody can guess it. It is never saved.
-    </p>
-    <p>
-      <label>Group number
-        <input id="join-group" type="number" min="1" max="99" value="1" />
-      </label>
-      <button type="button" class="btn btn-primary" id="join-make">Make a room</button>
-    </p>
-    <div id="join-room" hidden>
-      <p>Room link:</p>
-      <p><code id="join-link"></code></p>
-      <p>
-        <a id="join-open" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer">Open the room</a>
-        <button type="button" class="btn btn-secondary" id="join-copy">Copy link</button>
-        <span class="muted" id="join-copy-status" aria-live="polite"></span>
-      </p>
-    </div>
-
-    <h2>How the host runs the room</h2>
-    <ol>
-      <li>Make the room above and open it. The room opens on meet.jit.si in a new tab.</li>
-      <li>Join first. Jitsi may ask you to sign in to be the moderator (the host). If it does, sign in.</li>
-      <li>Open the Security button (shield icon) and choose Add password. Type a password and save.</li>
-      <li>Send the room link to your group in the usual place (Discord stays as it is). Send the password in a separate message.</li>
-      <li>Never post the link or password in a public channel.</li>
-    </ol>
-    <p class="muted">Guests: open the link from your host, then type the password they gave you.</p>
-
-    <h2>2. Timers</h2>
-    <p>Each person gets a 1 minute intro, then a 4 minute presentation. The host starts the timer.</p>
-    <div class="join-timers">
-      <section aria-labelledby="t-intro">
-        <h3 id="t-intro">Intro (1 minute)</h3>
-        <p class="join-clock" id="clock-intro" role="timer" aria-live="off">1:00</p>
-        <button type="button" class="btn btn-primary" data-timer="intro" data-act="toggle">Start</button>
-        <button type="button" class="btn btn-secondary" data-timer="intro" data-act="reset">Reset</button>
+  <div data-pagefind-ignore class="fr">
+    <!-- Screen 1: before you join -->
+    <section id="fr-join" class="fr-joinscreen" aria-labelledby="fr-join-h">
+      <div class="fr-joincopy">
+        <h1 id="fr-join-h">Join the Fractal</h1>
+        <p class="fr-lead">Mondays at 6 PM Eastern. Share what you did this week, hear from everyone, then agree who helped most.</p>
+        <p id="fr-invited" hidden>You have a room link from your host. Type your name and join.</p>
+        <label for="fr-name" class="fr-label">Your name</label>
+        <input id="fr-name" type="text" maxlength="40" autocomplete="nickname" placeholder="What people call you" />
+        <div class="fr-actions">
+          <button type="button" class="fr-btn fr-primary" id="fr-join-group">Join my group</button>
+          <button type="button" class="fr-btn fr-outline" id="fr-host">Host a room</button>
+        </div>
+        <div id="fr-hostgroup" hidden>
+          <label for="fr-group" class="fr-label">Group number</label>
+          <input id="fr-group" type="number" min="1" max="99" value="1" />
+          <p class="fr-small">Hosting needs your wallet to confirm you hold ZAO Respect. It is free and sends no transaction.</p>
+          <button type="button" class="fr-btn fr-primary" id="fr-host-go">Make my room</button>
+        </div>
+        <p class="fr-status" id="fr-join-status" role="status" aria-live="polite"></p>
+        <p class="fr-discord"><a href="https://discord.thezao.com" rel="noopener noreferrer">Use Discord instead</a></p>
+      </div>
+      <section class="fr-camcheck" aria-label="Camera check">
+        <div class="fr-camview">
+          <video id="fr-cam" autoplay playsinline muted hidden></video>
+          <span id="fr-cam-note">Your camera shows here</span>
+        </div>
+        <div class="fr-ctl">
+          <button type="button" class="fr-btn fr-quiet" id="fr-cam-check">Check camera</button>
+          <button type="button" class="fr-btn fr-quiet" id="fr-cam-mic" aria-pressed="true" hidden>Mute</button>
+          <button type="button" class="fr-btn fr-quiet" id="fr-cam-vid" aria-pressed="true" hidden>Stop video</button>
+        </div>
       </section>
-      <section aria-labelledby="t-pres">
-        <h3 id="t-pres">Presenter (4 minutes)</h3>
-        <p class="join-clock" id="clock-presenter" role="timer" aria-live="off">4:00</p>
-        <button type="button" class="btn btn-primary" data-timer="presenter" data-act="toggle">Start</button>
-        <button type="button" class="btn btn-secondary" data-timer="presenter" data-act="reset">Reset</button>
-      </section>
-    </div>
-    <p class="join-status muted" id="join-status" aria-live="polite"></p>
+    </section>
 
-    <h2>3. Ranking</h2>
-    <p>
-      The vote is by hand in the room, for now. After the group agrees on the order, rank in Frapps
-      as usual. There is no vote or wallet signing on this page.
-    </p>
+    <!-- Screens 2 and 3: the room, then ranking -->
+    <section id="fr-room" class="fr-room" hidden aria-label="Fractal room">
+      <header class="fr-roomhead">
+        <div class="fr-brand"><span class="fr-zao">ZAO</span> Fractal <span class="fr-group" id="fr-room-group"></span></div>
+        <nav aria-label="Stages" class="fr-stages" id="fr-stages"></nav>
+        <button type="button" class="fr-btn fr-outline" id="fr-leave">Leave room</button>
+      </header>
+      <p class="fr-sync" id="fr-sync" role="status" aria-live="polite"></p>
+      <div class="fr-roombody">
+        <section class="fr-video" aria-label="Video">
+          <div class="fr-stage" id="fr-videobox"></div>
+          <div class="fr-fallback" id="fr-fallback" hidden>
+            <h2>Video is not on this page right now</h2>
+            <p id="fr-fallback-why"></p>
+            <p class="fr-actions">
+              <button type="button" class="fr-btn fr-primary" id="fr-rejoin" hidden>Reload to rejoin your group</button>
+              <a class="fr-btn fr-primary" id="fr-newtab" href="#" target="_blank" rel="noopener noreferrer">Open the room in a new tab</a>
+              <a class="fr-btn fr-outline" href="https://discord.thezao.com" rel="noopener noreferrer">Use Discord</a>
+            </p>
+            <p class="fr-small">The timer, speaker order and ranking below still work on this device. In the new-tab room, the host adds a password under the shield button and sends it in a separate message.</p>
+            <label for="fr-names" class="fr-label">Names in speaking order, one per line (up to 6)</label>
+            <textarea id="fr-names" rows="6"></textarea>
+          </div>
+          <div class="fr-ctl" id="fr-controls"></div>
+        </section>
+        <aside class="fr-side">
+          <section class="fr-card" id="fr-timed" aria-label="Timer and speaker order">
+            <p class="fr-speaker"><strong id="fr-speaker"></strong> <span id="fr-doing"></span></p>
+            <p class="fr-clock" id="fr-clock" role="timer" aria-live="off">0:00</p>
+            <div class="fr-row">
+              <button type="button" class="fr-btn fr-primary fr-grow" id="fr-toggle">Start timer</button>
+              <button type="button" class="fr-btn fr-outline" id="fr-reset">Reset</button>
+            </div>
+            <h2 class="fr-h">Speaker order</h2>
+            <ol class="fr-order" id="fr-order"></ol>
+            <button type="button" class="fr-btn fr-next" id="fr-next">Next speaker</button>
+          </section>
+          <section class="fr-card" id="fr-ranking" aria-labelledby="fr-rank-h" hidden>
+            <h2 id="fr-rank-h">Agree on the order</h2>
+            <p class="fr-small">Put whoever helped The ZAO most this week at the top. The vote is by hand, in the room.</p>
+            <ol class="fr-ranks" id="fr-ranks"></ol>
+            <a class="fr-btn fr-primary fr-submit" href="https://zao.frapps.xyz" target="_blank" rel="noopener noreferrer">Submit the ranking</a>
+            <p class="fr-small">Opens Frapps in a new tab. Nothing is signed or sent from this page.</p>
+          </section>
+          <section class="fr-card" id="fr-share" hidden>
+            <h2 class="fr-h">Room link for your group</h2>
+            <p class="fr-small" id="fr-share-note">Send it in your group's usual place. It works for this room only and expires after the session.</p>
+            <p class="fr-row"><button type="button" class="fr-btn fr-outline" id="fr-copy">Copy room link</button> <span class="fr-small" id="fr-copy-status" role="status"></span></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <noscript><p>This page needs JavaScript. <a href="https://discord.thezao.com">Use Discord instead.</a></p></noscript>
   </div>
 </BaseLayout>
 
-<style>
-  .join-timers { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .join-clock { font-family: var(--font-mono); font-size: 3rem; margin: 0.25rem 0 0.75rem; }
-  .join-clock.warn { color: var(--gold); }
-  .join-clock.done { color: #ff8a80; }
-  #join-link { word-break: break-all; }
-  #join-group { width: 5rem; margin: 0 0.75rem 0 0.5rem; }
+<!-- Global on purpose: the room lists are built in JS, and Astro scoping skips those nodes. Every selector starts with .fr or #fr. -->
+<style is:global>
+  .fr { --fr-deep: #010d1c; --fr-line: #3a6391; }
+  .fr [hidden] { display: none !important; }
+  .fr-btn { min-height: 48px; padding: 0 20px; border-radius: 10px; font: inherit; font-size: 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+  .fr-primary { background: var(--gold); color: var(--bg); border: 0; font-weight: 600; }
+  .fr-primary:hover { background: #ffd95a; color: var(--bg); }
+  .fr-outline { background: transparent; color: var(--text); border: 1px solid var(--fr-line); }
+  .fr-quiet { background: var(--border); color: var(--text); border: 0; }
+  .fr-quiet[aria-pressed='false'] { background: #ffb4ab; color: #4a0a05; }
+  .fr-plain { background: var(--border); color: var(--text); border: 0; }
+  .fr-next { width: 100%; margin-top: 12px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-weight: 600; }
+  .fr-btn:focus-visible, .fr button:focus-visible, .fr input:focus-visible, .fr textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .fr button[disabled] { opacity: 0.6; cursor: not-allowed; }
+  .fr-label { display: block; margin: 16px 0 8px; font-size: 17px; }
+  .fr input, .fr textarea { width: 100%; max-width: 420px; box-sizing: border-box; min-height: 52px; padding: 10px 16px; border: 1px solid var(--fr-line); border-radius: 10px; background: var(--bg-elev); color: var(--text); font: inherit; font-size: 18px; }
+  .fr input::placeholder { color: var(--text-muted); opacity: 1; }
+  #fr-group { width: 7rem; }
+  .fr-small { font-size: 16px; color: var(--text-muted); }
+  .fr-status { min-height: 1.5em; font-size: 17px; }
+  .fr-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .fr-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fr-grow { flex: 2; }
+  .fr-joinscreen { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+  .fr-joincopy { flex: 1 1 380px; min-width: 0; }
+  .fr-joincopy h1 { margin: 0 0 12px; font-family: var(--font-display); font-size: clamp(36px, 6vw, 52px); line-height: 1.05; }
+  .fr-lead { font-size: 20px; line-height: 1.5; color: var(--text-muted); }
+  .fr-camcheck { flex: 1 1 380px; min-width: 0; background: var(--fr-deep); border-radius: 14px; padding: 14px; }
+  .fr-camview { aspect-ratio: 16 / 10; border-radius: 10px; background: var(--bg-card); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-muted); font-size: 18px; overflow: hidden; }
+  .fr-camview video { width: 100%; height: 100%; object-fit: cover; }
+  .fr-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  /* The room is wider than the reading column. */
+  .fr-room { width: min(1400px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .fr-roomhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .fr-brand { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+  .fr-zao { color: var(--gold); }
+  .fr-group { font-family: var(--font-body); font-weight: 400; font-size: 16px; color: var(--text-muted); margin-left: 12px; }
+  .fr-stages { display: flex; gap: 4px; background: var(--bg-elev); border-radius: 10px; padding: 4px; }
+  .fr-stages button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; font: inherit; font-size: 16px; background: transparent; color: var(--text); cursor: pointer; }
+  .fr-stages button[aria-pressed='true'] { background: var(--gold); color: var(--bg); font-weight: 600; opacity: 1; }
+  .fr-sync { min-height: 1.4em; margin: 8px 0; font-size: 16px; color: var(--text-muted); }
+  .fr-roombody { display: flex; flex-wrap: wrap; gap: 20px; }
+  .fr-video { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; background: var(--fr-deep); border-radius: 14px; padding: 14px; box-sizing: border-box; }
+  .fr-stage { flex: 1; min-height: 420px; border-radius: 10px; overflow: hidden; background: var(--bg-card); }
+  .fr-stage:empty { display: none; }
+  .fr-fallback { padding: 8px 6px; }
+  .fr-fallback h2 { margin-top: 0; font-size: 22px; }
+  .fr-side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .fr-card { background: var(--bg-elev); border-radius: 14px; padding: 20px 22px; }
+  .fr-card h2, .fr-h { margin: 16px 0 8px; font-size: 18px; font-weight: 600; }
+  #fr-rank-h { margin-top: 0; font-size: 22px; }
+  .fr-speaker { margin: 0; font-size: 18px; }
+  #fr-doing { color: var(--text-muted); }
+  .fr-clock { margin: 2px 0 14px; font-family: var(--font-mono); font-size: clamp(56px, 9vw, 84px); line-height: 1.1; }
+  .fr-clock.warn { color: var(--gold); }
+  .fr-clock.done { color: #ffb4ab; }
+  .fr-order, .fr-ranks { list-style: none; margin: 0; padding: 0; }
+  .fr-order button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .fr-order button[aria-current='true'] { background: var(--border); }
+  .fr-order button.done { color: var(--text-dim); }
+  .fr-order .n, .fr-ranks .n { width: 26px; font-family: var(--font-mono); }
+  .fr-order .note { margin-left: auto; font-size: 15px; }
+  .fr-ranks li { display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--border); font-size: 18px; }
+  .fr-ranks .n { color: var(--gold); }
+  .fr-ranks .who { flex: 1; }
+  .fr-ranks button { width: 44px; height: 44px; border: 1px solid var(--fr-line); border-radius: 8px; background: transparent; color: var(--text); cursor: pointer; font-size: 18px; }
+  .fr-submit { width: 100%; margin-top: 20px; }
+  @media (max-width: 640px) {
+    .fr-room { width: calc(100vw - 16px); }
+    .fr-stage { min-height: 236px; }
+    .fr-stages { order: 3; width: 100%; }
+    .fr-stages button { flex: 1; padding: 0 6px; }
+    #fr-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>
 
 <script>
-  import { INTRO_MS, PRESENTER_MS, createTimer, formatClock, randomSuffix, roomName, roomUrl } from '../lib/join';
+  import { randomSuffix, roomName, roomUrl, formatClock, WARN_MS } from '../lib/join.ts';
+  import {
+    STAGES, CONTROLS, initialState, goTo, toggle, reset, next, nextLabel, moveRank, setNames, remaining,
+    encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite, shareTarget, buildHostMessage,
+    type RoomState, type Stage,
+  } from '../lib/room.ts';
+  import { randomNonce, toHex } from '../lib/member.ts';
 
-  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  type Eip1193 = { request(a: { method: string; params?: unknown[] }): Promise<unknown> };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const status = (t: string) => ($('fr-join-status').textContent = t);
+  const myName = () => ($<HTMLInputElement>('fr-name').value || '').trim().slice(0, 40);
 
-  // Room maker. The name lives only in this page; nothing is stored or sent.
-  $('join-make').addEventListener('click', () => {
-    const g = Math.min(99, Math.max(1, parseInt($<HTMLInputElement>('join-group').value, 10) || 1));
-    const url = roomUrl(roomName(g, randomSuffix((n) => crypto.getRandomValues(new Uint8Array(n)))));
-    $('join-link').textContent = url;
-    $<HTMLAnchorElement>('join-open').href = url;
-    $('join-room').hidden = false;
-    $('join-copy-status').textContent = '';
-  });
-  $('join-copy').addEventListener('click', async () => {
+  let state: RoomState = initialState([]);
+  let isHost = false;
+  let api: any = null;
+  let hostId: string | null = null;
+  let room = '';
+  let shareLink = '';
+  let local = false; // true when the video is not on the page (fallback)
+  let lastHostMsg = 0;
+  const pressed: Record<string, boolean> = { mic: true, cam: true, share: false, hand: false };
+
+  // ---- Screen 1: before you join ----
+  const invited = readInvite(location.hash);
+  if (invited) {
+    $('fr-invited').hidden = false;
+    $('fr-join-group').textContent = 'Join the room';
+  }
+
+  let camStream: MediaStream | null = null;
+  let camAsk = 0; // a newer check, or entering the room, makes an earlier answer stale
+  $('fr-cam-check').addEventListener('click', async () => {
+    const ask = ++camAsk;
     try {
-      await navigator.clipboard.writeText($('join-link').textContent ?? '');
-      $('join-copy-status').textContent = 'Copied.';
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      if (ask !== camAsk) return stream.getTracks().forEach((t) => t.stop());
+      camStream = stream;
+      const v = $<HTMLVideoElement>('fr-cam');
+      v.srcObject = camStream;
+      v.hidden = false;
+      $('fr-cam-note').hidden = true;
+      $('fr-cam-mic').hidden = false;
+      $('fr-cam-vid').hidden = false;
+      $('fr-cam-check').hidden = true;
+      $('fr-cam-mic').focus();
     } catch {
-      $('join-copy-status').textContent = 'Copy failed. Select the link and copy it by hand.';
+      if (ask !== camAsk) return;
+      $('fr-cam-note').textContent = 'No camera or microphone allowed. You can still join and listen.';
     }
   });
+  const camToggle = (btnId: string, kind: 'audio' | 'video', on: string, off: string) =>
+    $(btnId).addEventListener('click', () => {
+      const tracks = kind === 'audio' ? camStream?.getAudioTracks() : camStream?.getVideoTracks();
+      const enabled = !(tracks?.[0]?.enabled ?? true);
+      tracks?.forEach((t) => (t.enabled = enabled));
+      $(btnId).setAttribute('aria-pressed', String(enabled));
+      $(btnId).textContent = enabled ? on : off;
+    });
+  camToggle('fr-cam-mic', 'audio', 'Mute', 'Unmute');
+  camToggle('fr-cam-vid', 'video', 'Stop video', 'Start video');
+  const stopCam = () => {
+    camAsk++;
+    camStream?.getTracks().forEach((t) => t.stop());
+    camStream = null;
+  };
 
-  // Timers. Time comes from Date.now() each tick, so a background tab cannot drift.
-  const timers = {
-    intro: { t: createTimer(INTRO_MS), clock: $('clock-intro'), ms: INTRO_MS },
-    presenter: { t: createTimer(PRESENTER_MS), clock: $('clock-presenter'), ms: PRESENTER_MS },
-  } as const;
-  type Key = keyof typeof timers;
+  async function tokenFor(body: Record<string, unknown>) {
+    const res = await fetch('/api/room-token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json().catch(() => ({}));
+    return { ok: res.ok, json };
+  }
 
-  function paint() {
-    const now = Date.now();
-    for (const key of Object.keys(timers) as Key[]) {
-      const { t, clock } = timers[key];
-      clock.textContent = formatClock(t.remaining(now));
-      clock.classList.toggle('warn', t.isWarning(now));
-      clock.classList.toggle('done', t.isDone(now));
-      const btn = document.querySelector<HTMLButtonElement>(`[data-timer="${key}"][data-act="toggle"]`)!;
-      btn.textContent = t.isRunning() ? 'Pause' : 'Start';
-      if (t.isDone(now) && t.isRunning()) {
-        t.pause(now);
-        $('join-status').textContent = `${key === 'intro' ? 'Intro' : 'Presenter'} time is up.`;
-      }
+  async function configured(): Promise<boolean> {
+    try {
+      const r = await tokenFor({ mode: 'status' });
+      return r.ok && r.json.configured === true;
+    } catch {
+      return false;
     }
   }
-  setInterval(paint, 250);
 
-  document.querySelectorAll<HTMLButtonElement>('[data-timer]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const { t } = timers[btn.dataset.timer as Key];
-      const now = Date.now();
-      if (btn.dataset.act === 'reset') t.reset();
-      else if (t.isRunning()) t.pause(now);
-      else t.start(now);
-      $('join-status').textContent = '';
-      paint();
-    });
+  // Join and Make my room share one flag: while a request or the wallet prompt is
+  // waiting, a second press does nothing, so there is never a second video frame.
+  let busy = false;
+  let entered = false;
+  async function onceAtATime(fn: () => Promise<unknown>) {
+    if (busy || entered) return;
+    const buttons = ['fr-join-group', 'fr-host-go'].map((id) => $<HTMLButtonElement>(id));
+    busy = true;
+    buttons.forEach((b) => (b.disabled = true));
+    try {
+      await fn();
+    } finally {
+      busy = false;
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
+
+  $('fr-join-group').addEventListener('click', () => onceAtATime(async () => {
+    if (!invited) {
+      status('Open the room link your host sent you. No link yet? Ask your host, or use Discord.');
+      return;
+    }
+    status('Joining\u2026');
+    room = invited.room;
+    if (!(await configured())) return enterRoom(false, 'Video on this page is not set up yet.');
+    const r = await tokenFor({ mode: 'guest', room, name: myName() || 'Guest', invite: invited.invite }).catch(() => null);
+    if (!r?.ok) return status((r?.json?.error as string) || 'Could not join. Use Discord.');
+    enterRoom(true, '', r.json);
+  }));
+
+  $('fr-host').addEventListener('click', () => {
+    $('fr-hostgroup').hidden = false;
+    $('fr-group').focus();
   });
+
+  $('fr-host-go').addEventListener('click', () => onceAtATime(async () => {
+    const g = Math.min(99, Math.max(1, parseInt($<HTMLInputElement>('fr-group').value, 10) || 1));
+    room = roomName(g, randomSuffix((n) => crypto.getRandomValues(new Uint8Array(n))));
+    isHost = true;
+    if (!(await configured())) return enterRoom(false, 'Video on this page is not set up yet.');
+    const eth = (window as unknown as { ethereum?: Eip1193 }).ethereum;
+    if (!eth) return enterRoom(false, 'No wallet was found in this browser, so this page cannot confirm you as a host.');
+    try {
+      status('Confirm in your wallet. It is free and sends no transaction.');
+      const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
+      const address = accounts[0];
+      const message = buildHostMessage(location.host, room, address, randomNonce(), new Date().toISOString());
+      const signature = (await eth.request({ method: 'personal_sign', params: [toHex(message), address] })) as string;
+      const r = await tokenFor({ mode: 'host', room, name: myName() || 'Host', address, message, signature });
+      if (!r.ok) return enterRoom(false, (r.json?.error as string) || 'Could not confirm you as a host.');
+      shareLink = inviteLink(location.origin, room, r.json.invite);
+      enterRoom(true, '', r.json);
+    } catch {
+      enterRoom(false, 'The wallet check did not finish.');
+    }
+  }));
+
+  // ---- The room ----
+  function enterRoom(video: boolean, why: string, grant?: { appId: string; jwt: string }) {
+    if (entered) return;
+    entered = true;
+    stopCam();
+    status('');
+    $('fr-join').hidden = true;
+    $('fr-room').hidden = false;
+    $('fr-room-group').textContent = 'Group ' + (room.match(/-g(\d+)-/)?.[1] ?? '');
+    $('fr-share').hidden = !(isHost && shareLink);
+    state = initialState(video ? [] : [myName() || (isHost ? 'Host' : 'You')]);
+    paintControls();
+    if (video && grant) startVideo(grant.appId, grant.jwt);
+    else showFallback(why);
+    paint();
+    $('fr-leave').focus();
+  }
+
+  function showFallback(why: string) {
+    local = true;
+    isHost = true; // with no shared channel, whoever holds this page runs its own timer
+    $('fr-fallback').hidden = false;
+    $('fr-fallback-why').textContent = why + ' Use the room in a new tab, or Discord.';
+    $<HTMLAnchorElement>('fr-newtab').href = roomUrl(room);
+    if (shareLink) {
+      // The host is now in the new-tab room, so the copied link goes there too (one call, not two).
+      shareLink = shareTarget(true, shareLink, roomUrl(room));
+      $('fr-share-note').textContent = 'Video moved to the room in a new tab. This link opens that room. Send it in your group\u2019s usual place.';
+      $('fr-copy-status').textContent = '';
+    }
+    $<HTMLTextAreaElement>('fr-names').value = state.names.join('\n');
+    $('fr-controls').hidden = true;
+    $('fr-sync').textContent = 'Timer on this device only. Follow the host\u2019s timer if yours differs.';
+  }
+
+  $('fr-names').addEventListener('input', () => {
+    state = setNames(state, $<HTMLTextAreaElement>('fr-names').value.split('\n'));
+    paint();
+  });
+
+  $('fr-rejoin').addEventListener('click', () => location.reload());
+
+  function startVideo(appId: string, jwt: string) {
+    const s = document.createElement('script');
+    s.src = jaasScriptUrl(appId);
+    let joined = false;
+    let failed = false; // final for this page: nothing that arrives later restarts the video
+    const fail = (why: string) => {
+      if (failed) return;
+      failed = true;
+      clearTimeout(timeout);
+      // A guest who was in the call gets back to their group by reloading: the room link is still in the address bar.
+      if (joined && !isHost) $('fr-rejoin').hidden = false;
+      try {
+        api?.dispose();
+      } catch {}
+      api = null;
+      $('fr-videobox').replaceChildren();
+      showFallback(why);
+      paint();
+    };
+    const timeout = setTimeout(() => joined || fail('The video did not connect within 20 seconds.'), 20_000);
+    s.onerror = () => fail('The video service could not be loaded.');
+    s.onload = () => {
+      if (failed) return;
+      const Api = (window as any).JitsiMeetExternalAPI;
+      if (!Api) return fail('The video service could not be loaded.');
+      api = new Api(JAAS_DOMAIN, jaasOptions(appId, room, jwt, myName() || (isHost ? 'Host' : 'Guest'), $('fr-videobox')));
+      api.addListener('videoConferenceJoined', () => {
+        joined = true;
+        clearTimeout(timeout);
+        refreshPeople();
+      });
+      api.addListener('errorOccurred', (e: any) => e?.error?.isFatal && fail('The video stopped.'));
+      api.addListener('participantJoined', refreshPeople);
+      api.addListener('participantLeft', refreshPeople);
+      api.addListener('displayNameChange', refreshPeople);
+      api.addListener('audioMuteStatusChanged', (e: any) => setPressed('mic', !e.muted));
+      api.addListener('videoMuteStatusChanged', (e: any) => setPressed('cam', !e.muted));
+      api.addListener('screenSharingStatusChanged', (e: any) => setPressed('share', !!e.on));
+      api.addListener('endpointTextMessageReceived', (e: any) => {
+        const incoming = decodeState(e?.data?.eventData?.text);
+        const sender = e?.data?.senderInfo?.id;
+        if (!incoming || !hostId || sender !== hostId) return;
+        lastHostMsg = Date.now(); // the 5 second repeat carries no change, but the host is there
+        const before = state.seq;
+        state = acceptFromHost(state, incoming, sender, hostId);
+        if (state.seq !== before) paint();
+      });
+    };
+    document.head.append(s);
+  }
+
+  let peopleAsked = 0;
+  let peopleShown = 0;
+  async function refreshPeople() {
+    if (!api) return;
+    const ask = ++peopleAsked;
+    try {
+      const info = await api.getRoomsInfo();
+      if (!api || ask < peopleShown) return; // the video is gone, or a newer answer is already shown
+      peopleShown = ask;
+      const main = (info?.rooms || []).find((r: any) => r.isMainRoom) || info?.rooms?.[0];
+      const people = (main?.participants || []) as { id: string; displayName?: string; role?: string }[];
+      hostId = people.find((p) => p.role === 'moderator')?.id ?? null;
+      if (isHost) {
+        state = setNames(state, people.map((p) => ({ id: p.id, name: p.displayName || 'Guest' })));
+        broadcast();
+      }
+      paint();
+    } catch {}
+  }
+
+  // The host sends the state on every change and every 5 seconds, so a late joiner catches up.
+  function broadcast() {
+    if (!api || !isHost || local) return;
+    try {
+      api.executeCommand('sendEndpointTextMessage', '', encodeState(state));
+    } catch {}
+  }
+  setInterval(() => {
+    broadcast();
+    if (!api || local) return;
+    $('fr-sync').textContent = isHost
+      ? 'You are the host. Everyone sees your timer, speaker and ranking.'
+      : Date.now() - lastHostMsg < 12_000
+        ? 'Showing the host\u2019s timer and speaker.'
+        : 'Waiting for the host\u2019s timer. Follow the host if this does not change.';
+  }, 5_000);
+  setInterval(() => refreshPeople(), 15_000);
+
+  function change(s: RoomState) {
+    if (!isHost) return;
+    state = s;
+    broadcast();
+    paint();
+  }
+
+  function setPressed(key: string, on: boolean) {
+    pressed[key] = on;
+    paintControls();
+  }
+
+  /** Rebuild a list and put keyboard focus back on the same control. */
+  function keepFocus(fn: () => void) {
+    const fk = (document.activeElement as HTMLElement | null)?.dataset?.fk;
+    fn();
+    if (fk) document.querySelector<HTMLElement>(`[data-fk="${fk}"]`)?.focus();
+  }
+
+  function mk(tag: string, fk: string, text: string): HTMLButtonElement {
+    const b = document.createElement(tag) as HTMLButtonElement;
+    b.type = 'button';
+    b.dataset.fk = fk;
+    b.textContent = text;
+    return b;
+  }
+
+  function paintControls() {
+    keepFocus(() =>
+      $('fr-controls').replaceChildren(
+        ...CONTROLS.map((c) => {
+          const on = pressed[c.key];
+          const b = mk('button', 'ctl-' + c.key, on ? c.on : c.off);
+          const quiet = c.key === 'share' || c.key === 'hand';
+          // mic and camera show red when off; share and hand show gold when on
+          b.className = 'fr-btn ' + (quiet ? (on ? 'fr-primary' : 'fr-plain') : 'fr-quiet');
+          b.setAttribute('aria-pressed', String(on));
+          b.addEventListener('click', () => {
+            api?.executeCommand(c.cmd);
+            if (c.key === 'hand') setPressed('hand', !pressed.hand);
+          });
+          return b;
+        }),
+      ),
+    );
+  }
+
+  function paintClock() {
+    const left = remaining(state, Date.now());
+    const timed = state.stage < 2;
+    const clock = $('fr-clock');
+    clock.textContent = formatClock(left);
+    clock.classList.toggle('warn', left > 0 && left <= WARN_MS);
+    clock.classList.toggle('done', left === 0 && timed);
+    const tg = $<HTMLButtonElement>('fr-toggle');
+    tg.textContent = state.endsAt !== null && left > 0 ? 'Pause' : left === 0 ? 'Time is up' : 'Start timer';
+    tg.disabled = !isHost || (left === 0 && state.endsAt === null);
+  }
+
+  function paint() {
+    const timed = state.stage < 2;
+    const ro = !isHost;
+    const n = state.names;
+    keepFocus(() => {
+      $('fr-stages').replaceChildren(
+        ...STAGES.map((label, i) => {
+          const b = mk('button', 'stage-' + i, label);
+          b.setAttribute('aria-pressed', String(state.stage === i));
+          b.disabled = ro;
+          b.addEventListener('click', () => change(goTo(state, i as Stage, 0)));
+          return b;
+        }),
+      );
+      $('fr-order').replaceChildren(
+        ...n.map((name, i) => {
+          const li = document.createElement('li');
+          const b = mk('button', 'order-' + i, '');
+          b.disabled = ro;
+          b.setAttribute('aria-current', String(i === state.who));
+          if (i < state.who) b.classList.add('done');
+          const note = i < state.who ? 'Done' : i === state.who ? 'Now' : i === state.who + 1 ? 'Next' : '';
+          for (const [cls, txt] of [['n', String(i + 1)], ['who', name], ['note', note]]) {
+            const sp = document.createElement('span');
+            sp.className = cls;
+            sp.textContent = txt;
+            b.append(sp);
+          }
+          b.addEventListener('click', () => change(goTo(state, state.stage, i)));
+          li.append(b);
+          return li;
+        }),
+      );
+      $('fr-ranks').replaceChildren(
+        ...state.rank.map((p, i) => {
+          const li = document.createElement('li');
+          for (const [cls, txt] of [['n', String(i + 1)], ['who', n[p] ?? '']]) {
+            const sp = document.createElement('span');
+            sp.className = cls;
+            sp.textContent = txt;
+            li.append(sp);
+          }
+          for (const [d, arrow, word] of [[-1, '\u2191', 'up'], [1, '\u2193', 'down']] as const) {
+            const b = mk('button', `rank-${i}-${word}`, arrow);
+            b.setAttribute('aria-label', `Move ${n[p] ?? ''} ${word}`);
+            b.disabled = ro;
+            b.addEventListener('click', () => change(moveRank(state, i, d)));
+            li.append(b);
+          }
+          return li;
+        }),
+      );
+    });
+    $('fr-timed').hidden = !timed;
+    $('fr-ranking').hidden = timed;
+    $('fr-speaker').textContent = n[state.who] ?? 'Nobody yet';
+    $('fr-doing').textContent = n.length ? (state.stage === 0 ? 'is saying hello' : 'is presenting') : '';
+    $<HTMLButtonElement>('fr-reset').disabled = ro;
+    const nx = $<HTMLButtonElement>('fr-next');
+    nx.textContent = nextLabel(state);
+    nx.disabled = ro || !n.length;
+    paintClock();
+  }
+
+  $('fr-toggle').addEventListener('click', () => change(toggle(state, Date.now())));
+  $('fr-reset').addEventListener('click', () => change(reset(state)));
+  $('fr-next').addEventListener('click', () => change(next(state)));
+  $('fr-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      $('fr-copy-status').textContent = 'Copied.';
+    } catch {
+      $('fr-copy-status').textContent = 'Copy failed. Try again, or ask the group to use Discord.';
+    }
+  });
+  $('fr-leave').addEventListener('click', () => {
+    try {
+      api?.executeCommand('hangup');
+      api?.dispose();
+    } catch {}
+    api = null;
+    location.href = '/join';
+  });
+  // Each tick repaints only the clock, so keyboard focus is never disturbed.
+  setInterval(() => {
+    if ($('fr-room').hidden) return;
+    if (isHost && state.endsAt !== null && remaining(state, Date.now()) === 0) change({ ...state, left: 0, endsAt: null, seq: state.seq + 1 });
+    else paintClock();
+  }, 250);
 </script>
