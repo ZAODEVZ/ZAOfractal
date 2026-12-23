@@ -179,10 +179,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   import { randomSuffix, roomName, roomUrl, formatClock, WARN_MS } from '../lib/join.ts';
   import {
     STAGES, CONTROLS, initialState, goTo, toggle, reset, next, nextLabel, moveRank, setNames, remaining,
-    encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite, shareTarget,
+    encodeState, decodeState, acceptFromHost, jaasScriptUrl, jaasOptions, JAAS_DOMAIN, inviteLink, readInvite, shareTarget, buildHostMessage,
     type RoomState, type Stage,
   } from '../lib/room.ts';
-  import { buildMemberMessage, randomNonce, toHex } from '../lib/member.ts';
+  import { randomNonce, toHex } from '../lib/member.ts';
 
   type Eip1193 = { request(a: { method: string; params?: unknown[] }): Promise<unknown> };
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -258,7 +258,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     }
   }
 
-  $('fr-join-group').addEventListener('click', async () => {
+  // Join and Make my room share one flag: while a request or the wallet prompt is
+  // waiting, a second press does nothing, so there is never a second video frame.
+  let busy = false;
+  let entered = false;
+  async function onceAtATime(fn: () => Promise<unknown>) {
+    if (busy || entered) return;
+    const buttons = ['fr-join-group', 'fr-host-go'].map((id) => $<HTMLButtonElement>(id));
+    busy = true;
+    buttons.forEach((b) => (b.disabled = true));
+    try {
+      await fn();
+    } finally {
+      busy = false;
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
+
+  $('fr-join-group').addEventListener('click', () => onceAtATime(async () => {
     if (!invited) {
       status('Open the room link your host sent you. No link yet? Ask your host, or use Discord.');
       return;
@@ -269,14 +286,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const r = await tokenFor({ mode: 'guest', room, name: myName() || 'Guest', invite: invited.invite }).catch(() => null);
     if (!r?.ok) return status((r?.json?.error as string) || 'Could not join. Use Discord.');
     enterRoom(true, '', r.json);
-  });
+  }));
 
   $('fr-host').addEventListener('click', () => {
     $('fr-hostgroup').hidden = false;
     $('fr-group').focus();
   });
 
-  $('fr-host-go').addEventListener('click', async () => {
+  $('fr-host-go').addEventListener('click', () => onceAtATime(async () => {
     const g = Math.min(99, Math.max(1, parseInt($<HTMLInputElement>('fr-group').value, 10) || 1));
     room = roomName(g, randomSuffix((n) => crypto.getRandomValues(new Uint8Array(n))));
     isHost = true;
@@ -287,7 +304,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       status('Confirm in your wallet. It is free and sends no transaction.');
       const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
       const address = accounts[0];
-      const message = buildMemberMessage(location.host, address, randomNonce(), new Date().toISOString());
+      const message = buildHostMessage(location.host, room, address, randomNonce(), new Date().toISOString());
       const signature = (await eth.request({ method: 'personal_sign', params: [toHex(message), address] })) as string;
       const r = await tokenFor({ mode: 'host', room, name: myName() || 'Host', address, message, signature });
       if (!r.ok) return enterRoom(false, (r.json?.error as string) || 'Could not confirm you as a host.');
@@ -296,10 +313,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     } catch {
       enterRoom(false, 'The wallet check did not finish.');
     }
-  });
+  }));
 
   // ---- The room ----
   function enterRoom(video: boolean, why: string, grant?: { appId: string; jwt: string }) {
+    if (entered) return;
+    entered = true;
     stopCam();
     status('');
     $('fr-join').hidden = true;

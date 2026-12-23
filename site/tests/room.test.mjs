@@ -178,3 +178,11 @@ test('fallback: Copy room link points at the new-tab room, not the first room', 
   assert.match(body, /fr-newtab'\)\.href = roomUrl\(room\)/);
   assert.match(body, /shareLink = shareTarget\(true, shareLink, roomUrl\(room\)\)/);
 });
+
+test('the hosting text is the one the server checks (same literal in api/_room.test.mjs)', async () => {
+  const { buildHostMessage } = await import('../src/lib/room.ts');
+  assert.equal(
+    buildHostMessage('h.example', 'zao-fractal-g2-abcdefghjkmn', '0xA', 'n', 't'),
+    'h.example asks you to sign in as the host of a ZAO Fractal video room.\n\nThis reads your ZAO Respect balance and works once, for the room below. It is free and sends no transaction.\n\nRoom: zao-fractal-g2-abcdefghjkmn\nAddress: 0xA\nNonce: n\nIssued At: t',
+  );
+});

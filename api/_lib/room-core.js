@@ -5,9 +5,10 @@
 // service (JaaS). The private key lives only in Vercel settings and is read from
 // the environment at call time. It is never returned, logged or sent to the page.
 //
-// - A host gets moderator rights only after the existing member check passes
-//   (api/_lib/member-core.js: the visitor's own wallet signs, and it holds Respect).
-//   A typed name is never enough.
+// - A host gets moderator rights only after the visitor's own wallet signs a
+//   hosting message that names this site and this room, and holds Respect (the
+//   signature and balance checks are api/_lib/member-core.js). Each message
+//   works once. A typed name is never enough.
 // - The host also gets an invite: a second signed token, bound to the same room
 //   and expiry. A guest gets a room token only with a valid invite, and never
 //   moderator rights.
@@ -17,7 +18,8 @@
 // No new dependency: RS256 signing uses node:crypto.
 
 import crypto from 'node:crypto';
-import { checkMember, MemberError } from './member-core.js';
+import { isAddress, getAddress } from 'viem';
+import { makeClient, verifySignature, readMembership, MemberError, MAX_SKEW_MS } from './member-core.js';
 
 export { MemberError };
 
@@ -28,6 +30,9 @@ export const SKEW_S = 60;
 const INVITE_AUD = 'zao-fractal-invite';
 const INVITE_ISS = 'zao-fractal';
 const MAX_NAME = 40;
+
+/** How old a signed hosting message may be. */
+export const HOST_MAX_AGE_MS = 5 * 60 * 1000;
 
 /** Room names the page makes: zao-fractal-g<1-99>-<12 from the join alphabet>. Same as site/src/lib/join.ts. */
 export const ROOM_RE = /^zao-fractal-g([1-9]|[1-9][0-9])-[abcdefghjkmnpqrstuvwxyz23456789]{12}$/;
@@ -97,6 +102,68 @@ export function cleanName(name, fallback) {
   return s || fallback;
 }
 
+/**
+ * The exact text a host's wallet signs. site/src/lib/room.ts builds the same
+ * text; keep the two in step. It is not the member view text, so a member view
+ * signature cannot host, and it names the room it is for.
+ */
+export function buildHostMessage({ host, room, address, nonce, issuedAt }) {
+  return [
+    `${host} asks you to sign in as the host of a ZAO Fractal video room.`,
+    '',
+    'This reads your ZAO Respect balance and works once, for the room below. It is free and sends no transaction.',
+    '',
+    `Room: ${room}`,
+    `Address: ${address}`,
+    `Nonce: ${nonce}`,
+    `Issued At: ${issuedAt}`,
+  ].join('\n');
+}
+
+/** Read the fields back. Null unless the text is exactly what buildHostMessage makes. */
+function parseHostMessage(message) {
+  if (typeof message !== 'string' || message.length > 1000) return null;
+  const m = message.match(/\nRoom: (\S+)\nAddress: (0x[0-9a-fA-F]{40})\nNonce: ([0-9a-f]{16,64})\nIssued At: (\S+)$/);
+  if (!m) return null;
+  const f = { host: message.split(' ')[0], room: m[1], address: m[2], nonce: m[3], issuedAt: m[4] };
+  return buildHostMessage(f) === message ? f : null;
+}
+
+/** Check the hosting message against this request, without the network. */
+function validateHostRequest(body, { room, host, now }) {
+  const { address, message, signature } = body;
+  if (typeof address !== 'string' || !isAddress(address, { strict: false })) {
+    throw new MemberError(400, 'Missing or invalid address.');
+  }
+  if (typeof signature !== 'string' || !/^0x[0-9a-fA-F]+$/.test(signature) || signature.length > 20000) {
+    throw new MemberError(400, 'Missing or invalid signature.');
+  }
+  const f = parseHostMessage(message);
+  if (!f) throw new MemberError(400, 'Message is not a hosting message.');
+  if (f.address.toLowerCase() !== address.toLowerCase()) throw new MemberError(400, 'Message address does not match.');
+  if (!host || f.host.toLowerCase() !== String(host).toLowerCase()) {
+    throw new MemberError(400, 'Message was made for a different site.');
+  }
+  if (f.room !== room) throw new MemberError(400, 'Message was made for a different room.');
+  const issued = Date.parse(f.issuedAt);
+  if (Number.isNaN(issued)) throw new MemberError(400, 'Message time is not valid.');
+  if (now - issued > HOST_MAX_AGE_MS || issued - now > MAX_SKEW_MS) {
+    throw new MemberError(400, 'Message has expired. Please try again.');
+  }
+  return { proof: { address: getAddress(address), message, signature }, until: issued + HOST_MAX_AGE_MS };
+}
+
+// Hosting messages already used, until they expire. This memory belongs to one
+// server instance: another instance does not see it. The room in the message and
+// its short life limit what a second use elsewhere could reach.
+const usedHostMessages = new Map();
+
+/** Signature, then Respect. Resolves to { member: boolean }. */
+export async function checkHostMember(proof, { client = makeClient() } = {}) {
+  if (!(await verifySignature(client, proof))) throw new MemberError(401, 'Signature does not match this wallet.');
+  return { member: await readMembership(client, proof.address) };
+}
+
 /** The JaaS room token. Moderator only when the caller has proved it is a host. */
 export function roomToken(cfg, { room, name, moderator, nowS, expS, id }) {
   return signJwt(
@@ -141,9 +208,9 @@ export function createLimiter({ max = 12, windowMs = 10 * 60 * 1000 } = {}) {
 /**
  * One request. body.mode is 'status', 'host' or 'guest'.
  * Resolves to the JSON to send; throws MemberError with a status for refusals.
- * `member` is the member check, injectable for tests.
+ * `member` checks the signature and Respect, injectable for tests.
  */
-export async function handleRoomRequest(body, { env = process.env, host, now = Date.now(), member = checkMember } = {}) {
+export async function handleRoomRequest(body, { env = process.env, host, now = Date.now(), member = checkHostMember } = {}) {
   const cfg = readConfig(env);
   if (!body || typeof body !== 'object') throw new MemberError(400, 'Expected a JSON body.');
   if (body.mode === 'status') return { configured: !!cfg };
@@ -153,8 +220,17 @@ export async function handleRoomRequest(body, { env = process.env, host, now = D
   const nowS = Math.floor(now / 1000);
 
   if (body.mode === 'host') {
-    // The member check signs nothing and holds no key: the wallet proves itself, Respect proves membership.
-    const { member: isMember } = await member(body, { host, now });
+    // This check signs nothing and holds no key: the wallet proves itself, Respect proves membership.
+    const { proof, until } = validateHostRequest(body, { room, host, now });
+    for (const [text, end] of usedHostMessages) if (end < now) usedHostMessages.delete(text);
+    if (usedHostMessages.has(proof.message)) throw new MemberError(403, 'This signature was already used. Please sign again.');
+    usedHostMessages.set(proof.message, until); // taken before the await, so two requests at once cannot both pass
+    let isMember = false;
+    try {
+      ({ member: isMember } = await member(proof));
+    } finally {
+      if (!isMember) usedHostMessages.delete(proof.message); // nothing was issued
+    }
     if (!isMember) throw new MemberError(403, 'Only a ZAO member can host. Join a host\u2019s room with their link instead.');
     const expS = nowS + Math.floor(SESSION_MS / 1000);
     const name = cleanName(body.name, 'Host');
@@ -164,7 +240,7 @@ export async function handleRoomRequest(body, { env = process.env, host, now = D
       room,
       moderator: true,
       expires: expS * 1000,
-      jwt: roomToken(cfg, { room, name, moderator: true, nowS, expS, id: 'host-' + String(body.address).toLowerCase() }),
+      jwt: roomToken(cfg, { room, name, moderator: true, nowS, expS, id: 'host-' + crypto.randomUUID() }), // random: the wallet address never goes to the video provider
       invite: inviteToken(cfg, { room, nowS, expS }),
     };
   }

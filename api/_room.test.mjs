@@ -16,8 +16,13 @@ import {
   cleanName,
   ENV_NAMES,
   SESSION_MS,
+  HOST_MAX_AGE_MS,
+  buildHostMessage,
+  checkHostMember,
   MemberError,
 } from './_lib/room-core.js';
+import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { buildMemberMessage } from './_lib/member-core.js';
 import handler from './room-token.js';
 
 const NOW = Date.parse('2026-12-21T23:00:00.000Z');
@@ -33,8 +38,19 @@ const decode = (jwt) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').t
 const head = (jwt) => JSON.parse(Buffer.from(jwt.split('.')[0], 'base64url').toString('utf8'));
 const refuse = (p, status) => assert.rejects(p, (e) => e instanceof MemberError && e.status === status);
 
-async function hostGrant(over = {}) {
-  return handleRoomRequest({ mode: 'host', room: ROOM, name: 'Host', address: '0xabc', ...over }, { env: ENV, now: NOW, member: member(true) });
+const HOST = 'fractal.example';
+const wallet = privateKeyToAccount(generatePrivateKey());
+let nonces = 0;
+/** A host request body with a fresh hosting message. `sig` is only checked by the real check. */
+function hostBody({ room = ROOM, at = NOW, host = HOST, sig = '0x00' } = {}) {
+  const nonce = (++nonces).toString(16).padStart(32, '0');
+  const message = buildHostMessage({ host, room, address: wallet.address, nonce, issuedAt: new Date(at).toISOString() });
+  return { mode: 'host', room, name: 'Host', address: wallet.address, message, signature: sig };
+}
+const opts = (over = {}) => ({ env: ENV, host: HOST, now: NOW, member: member(true), ...over });
+
+async function hostGrant({ room = ROOM } = {}) {
+  return handleRoomRequest(hostBody({ room }), opts());
 }
 
 test('settings: all three are needed, and the names are exact', () => {
@@ -68,15 +84,64 @@ test('a verified member host gets a moderator token for exactly this room, with 
 });
 
 test('a typed name is never enough: a non-member, or a failed wallet check, gets no host token', async () => {
-  await refuse(handleRoomRequest({ mode: 'host', room: ROOM, name: 'Zaal' }, { env: ENV, now: NOW, member: member(false) }), 403);
+  await refuse(handleRoomRequest({ ...hostBody(), name: 'Zaal' }, opts({ member: member(false) })), 403);
   const fails = async () => {
     throw new MemberError(401, 'Signature does not match this wallet.');
   };
-  await refuse(handleRoomRequest({ mode: 'host', room: ROOM, name: 'Host' }, { env: ENV, now: NOW, member: fails }), 401);
+  await refuse(handleRoomRequest(hostBody(), opts({ member: fails })), 401);
 });
 
 test('the default host check is the real member check: an unsigned body is refused before any token', async () => {
   await refuse(handleRoomRequest({ mode: 'host', room: ROOM, name: 'Host' }, { env: ENV, host: 'fractal.thezao.com', now: NOW }), 400);
+});
+
+/** The real check, with only the chain replaced: signatures are verified for real. */
+const chain = { readContract: async () => 1n, verifyMessage: async () => false };
+const real = opts({ member: (proof) => checkHostMember(proof, { client: chain }) });
+async function signed(over) {
+  const body = hostBody(over);
+  body.signature = await wallet.signMessage({ message: body.message });
+  return body;
+}
+
+test('a signed hosting message works once: a second use is refused, also at the same moment', async () => {
+  const body = await signed();
+  assert.equal((await handleRoomRequest(body, real)).moderator, true);
+  await refuse(handleRoomRequest(body, real), 403);
+  await refuse(handleRoomRequest(body, { ...real, now: NOW + HOST_MAX_AGE_MS }), 403);
+  const twice = await signed();
+  const both = await Promise.allSettled([handleRoomRequest(twice, real), handleRoomRequest(twice, real)]);
+  assert.deepEqual(both.map((r) => r.status).sort(), ['fulfilled', 'rejected']);
+});
+
+test('a hosting message is for one room, one site and a few minutes', async () => {
+  const body = await signed();
+  await refuse(handleRoomRequest({ ...body, room: OTHER }, real), 400);
+  // rewriting the room in the text breaks the signature
+  await refuse(handleRoomRequest({ ...body, room: OTHER, message: body.message.replace(ROOM, OTHER) }, real), 401);
+  await refuse(handleRoomRequest(body, { ...real, host: 'other.example' }), 400);
+  await refuse(handleRoomRequest(body, { ...real, now: NOW + HOST_MAX_AGE_MS + 1 }), 400);
+  assert.equal((await handleRoomRequest(body, real)).moderator, true, 'refusals did not use it up');
+});
+
+test('a member view signature cannot host', async () => {
+  const message = buildMemberMessage({ host: HOST, address: wallet.address, nonce: '0123456789abcdef', issuedAt: new Date(NOW).toISOString() });
+  const signature = await wallet.signMessage({ message });
+  await refuse(handleRoomRequest({ mode: 'host', room: ROOM, address: wallet.address, message, signature }, real), 400);
+});
+
+test('the hosting text is the one the page signs (same literal in site/tests/room.test.mjs)', () => {
+  assert.equal(
+    buildHostMessage({ host: 'h.example', room: ROOM, address: '0xA', nonce: 'n', issuedAt: 't' }),
+    'h.example asks you to sign in as the host of a ZAO Fractal video room.\n\nThis reads your ZAO Respect balance and works once, for the room below. It is free and sends no transaction.\n\nRoom: zao-fractal-g2-abcdefghjkmn\nAddress: 0xA\nNonce: n\nIssued At: t',
+  );
+});
+
+test('the wallet address never goes into the video token', async () => {
+  const [a, b] = [decode((await hostGrant()).jwt), decode((await hostGrant()).jwt)];
+  assert.match(a.context.user.id, /^host-[0-9a-f-]{36}$/);
+  assert.notEqual(a.context.user.id, b.context.user.id);
+  assert.ok(!JSON.stringify(a).toLowerCase().includes(wallet.address.slice(2).toLowerCase()));
 });
 
 test('a guest cannot become moderator, whatever the body asks for', async () => {

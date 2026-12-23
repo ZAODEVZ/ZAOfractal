@@ -220,6 +220,22 @@ export const CONTROLS = [
   { key: 'hand', on: 'Lower hand', off: 'Raise hand', cmd: 'toggleRaiseHand' },
 ] as const;
 
+// ---- Host sign-in ----
+
+/** The text a host's wallet signs. Same as buildHostMessage in api/_lib/room-core.js. Keep in step. */
+export function buildHostMessage(host: string, room: string, address: string, nonce: string, issuedAt: string): string {
+  return [
+    `${host} asks you to sign in as the host of a ZAO Fractal video room.`,
+    '',
+    'This reads your ZAO Respect balance and works once, for the room below. It is free and sends no transaction.',
+    '',
+    `Room: ${room}`,
+    `Address: ${address}`,
+    `Nonce: ${nonce}`,
+    `Issued At: ${issuedAt}`,
+  ].join('\n');
+}
+
 // ---- Room links ----
 
 /** The link a host shares: /join with the room and the signed invite in the fragment (never sent to a server log). */

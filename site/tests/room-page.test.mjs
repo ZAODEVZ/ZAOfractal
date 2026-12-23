@@ -295,3 +295,68 @@ for (const host of [true, false]) {
     }
   });
 }
+
+/** A page with nothing answered yet: every token request and wallet prompt waits for the test. */
+async function waitingPage({ invited }) {
+  const els = {};
+  const $ = (i) => (els[i] ??= element());
+  const frames = [];
+  const asks = { wallet: [], fetch: [] };
+  const document = { getElementById: $, createElement: element, querySelector: () => null, activeElement: null, head: { append: (s) => frames.push(s) } };
+  const window = { ethereum: { request: ({ method }) => new Promise((resolve, reject) => asks.wallet.push({ method, resolve, reject })) } };
+  const location = { hash: invited ? `#room=${ROOM}&invite=a.b.c` : '', host: 'example.test', origin: 'https://example.test' };
+  const fetch = (_url, init) => new Promise((resolve) => asks.fetch.push({ body: JSON.parse(init.body), reply: (ok, json) => resolve({ ok, json: async () => json }) }));
+  const time = clock();
+  await run(document, window, location, { clipboard: {} }, fetch, time.setTimeout, time.clearTimeout, time.setInterval, time.Date);
+  const press = async (id) => {
+    $(id).fire('click');
+    await tick();
+  };
+  return { $, asks, frames, press };
+}
+const grant = { appId: 'test-app', jwt: 'x.y.z', invite: 'a.b.c' };
+
+test('pressing Join and Make my room again while waiting makes one request and one video frame', async () => {
+  const page = await waitingPage({ invited: true });
+  await page.press('fr-host-go');
+  await page.press('fr-host-go');
+  await page.press('fr-join-group');
+  assert.equal(page.asks.fetch.length, 1, 'one status request');
+  page.asks.fetch[0].reply(true, { configured: true });
+  await tick();
+  await page.press('fr-host-go'); // the wallet prompt is waiting
+  await page.press('fr-join-group');
+  assert.equal(page.asks.wallet.length, 1, 'one wallet prompt');
+  assert.equal(page.asks.fetch.length, 1);
+  assert.equal(page.$('fr-join-group').disabled, true);
+  page.asks.wallet[0].resolve(['0x' + '1'.repeat(40)]);
+  await tick();
+  page.asks.wallet[1].resolve('0xsynthetic');
+  await tick();
+  assert.match(page.asks.fetch[1].body.message, new RegExp('\\nRoom: ' + page.asks.fetch[1].body.room + '\\n'), 'the signed text names the room asked for');
+  page.asks.fetch[1].reply(true, grant);
+  await tick();
+  await page.press('fr-join-group'); // already in the room
+  assert.equal(page.asks.fetch.length, 2);
+  assert.equal(page.frames.length, 1);
+});
+
+test('after a refused Join the buttons work again, and the room is entered once', async () => {
+  const page = await waitingPage({ invited: true });
+  await page.press('fr-join-group');
+  page.asks.fetch[0].reply(true, { configured: true });
+  await tick();
+  page.asks.fetch[1].reply(false, { error: 'Too many tries.' });
+  await tick();
+  assert.equal(page.$('fr-join-status').textContent, 'Too many tries.');
+  assert.equal(page.$('fr-join-group').disabled, false);
+  assert.equal(page.$('fr-host-go').disabled, false);
+  await page.press('fr-join-group');
+  await page.press('fr-join-group');
+  assert.equal(page.asks.fetch.length, 3);
+  page.asks.fetch[2].reply(true, { configured: true });
+  await tick();
+  page.asks.fetch[3].reply(true, grant);
+  await tick();
+  assert.equal(page.frames.length, 1);
+});
