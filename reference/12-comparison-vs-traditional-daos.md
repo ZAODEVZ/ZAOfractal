@@ -49,7 +49,7 @@ The comparative case. What fractal governance gives you that token-weighted, mul
 - **Idea:** Daily NFT auction funds the DAO. Each Noun = 1 vote.
 - **Problem:** Capital still buys votes. Daily auction funds the treasury but does not solve the plutocracy problem of voting itself.
 - **Verdict:** Excellent for sustainable funding. Not a governance fairness solution.
-- **Fractal-Nouns hybrid:** Some communities (see [13-related-experiments.md](/reference/13-related-experiments)) are exploring fractal-Nouns hybrids - Nouns for funding, fractal for decisions.
+- **Fractal-Nouns hybrid:** Some communities (see [13-related-experiments.md](13-related-experiments.md)) are exploring fractal-Nouns hybrids - Nouns for funding, fractal for decisions.
 
 ### Moloch / ragequit
 
@@ -69,7 +69,7 @@ The comparative case. What fractal governance gives you that token-weighted, mul
 A credible fractal pitch names its own limitations, not just its strengths. From ZAO research Doc 718e:
 
 - **Participation durability is the central risk.** Optimism Fractal paused because of participation gravity, not because the model was broken. Weekly sync governance is demanding.
-- **Visibility bias.** Loud social work out-scores quiet infrastructure work. See [09-respect-game-process.md](/reference/09-respect-game-process) for mitigations.
+- **Visibility bias.** Loud social work out-scores quiet infrastructure work. See [09-respect-game-process.md](09-respect-game-process.md) for mitigations.
 - **Operating-core concentration.** ZAO Fractal's OREC has been driven by only two wallets. Real decentralization of on-chain submission is a roadmap item, not a solved fact.
 - **Scaling past a few dozen is unproven.** ZAO Fractal at ~40 members works. ZAO Fractal at 4,000 members has not been tested anywhere.
 

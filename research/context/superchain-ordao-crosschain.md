@@ -270,8 +270,8 @@ The Season 6 grant funded 6 research milestones:
 
 ## Also See
 
-- 56 - ORDAO & Respect Game System - Full mechanics of weekly consensus + Fibonacci scoring
-- 58 - Respect Deep Dive - Decay, Gini coefficient, tiers, voting mechanics
+- [56 - ORDAO & Respect Game System](../primary-sources/ordao-respect-system.md) - Full mechanics of weekly consensus + Fibonacci scoring
+- [58 - Respect Deep Dive](../primary-sources/respect-deep-dive.md) - Decay, Gini coefficient, tiers, voting mechanics
 - 102 - Fractals Page: frapps, ORDAO, ZAO Integration - ZAO OS integration
 - 103 - Fractal Governance Ecosystem - Broader governance landscape
 - 109 - Optimystics Tooling Ecosystem - ORDAO/orclient/frapps details

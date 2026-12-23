@@ -6,8 +6,8 @@ The two original DEEP-tier specs for ORDAO and the Respect token, imported from 
 
 | File | Topic | Lines | Source doc |
 |------|-------|-------|------------|
-| [ordao-respect-system.md](/research/primary-sources/ordao-respect-system) | ORDAO + Respect Game system, full mechanics walkthrough | ~525 | ZAO research Doc 056 |
-| [respect-deep-dive.md](/research/primary-sources/respect-deep-dive) | Respect token deep-dive: decay, Gini, tiers, voting weight, equilibrium analysis | ~475 | ZAO research Doc 058 |
+| [ordao-respect-system.md](ordao-respect-system.md) | ORDAO + Respect Game system, full mechanics walkthrough | ~525 | ZAO research Doc 056 |
+| [respect-deep-dive.md](respect-deep-dive.md) | Respect token deep-dive: decay, Gini, tiers, voting weight, equilibrium analysis | ~475 | ZAO research Doc 058 |
 
 ## How to use
 

@@ -89,7 +89,7 @@ From 718g, the spine of the whole document: **ZAO Fractal is not a new governanc
 ## Also See
 
 - Doc 696 - the Fractal lineage summary (the prerequisite read)
-- Doc 56, [Doc 58](/research/primary-sources/respect-deep-dive) - ORDAO and Respect deep dives
+- [Doc 56](../primary-sources/ordao-respect-system.md), [Doc 58](../primary-sources/respect-deep-dive.md) - ORDAO and Respect deep dives
 - Doc 306 - Eden and Optimism Fractal history
 - Doc 114, Doc 188 - ZAO Fractal live infrastructure and process
 - Doc 498 - the ZAOstock sprint-fractal adaptation

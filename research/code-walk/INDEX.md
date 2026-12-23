@@ -6,8 +6,8 @@ Annotated walkthroughs of the two codebases that run ZAO Fractal end to end. Wri
 
 | File | Codebase | Lines | Focus |
 |------|----------|-------|-------|
-| [01-fractalbot-walkthrough.md](/research/code-walk/01-fractalbot-walkthrough) | `bettercallzaal/fractalbotmarch2026` (Python, discord.py 2.0, 52 slash commands) | ~870 | Discord bot architecture, sequential elimination voting loop, webhook integration to ZAO OS, Supabase persistence v2.0+, v2.1 features (Snapshot cog, Farcaster linking, auto-submit) |
-| [02-ordao-contracts-walkthrough.md](/research/code-walk/02-ordao-contracts-walkthrough) | `Optimystics/ordao` + `sim31/ordao` (Solidity + TypeScript SDK) | ~1100 | OREC three-phase voting state machine, the `yesWeight > 2x noWeight` passing formula, Respect1155 soulbound transfer revert, orclient SDK v1.4.4, gas costs, security vectors |
+| [01-fractalbot-walkthrough.md](01-fractalbot-walkthrough.md) | `bettercallzaal/fractalbotmarch2026` (Python, discord.py 2.0, 52 slash commands) | ~870 | Discord bot architecture, sequential elimination voting loop, webhook integration to ZAO OS, Supabase persistence v2.0+, v2.1 features (Snapshot cog, Farcaster linking, auto-submit) |
+| [02-ordao-contracts-walkthrough.md](02-ordao-contracts-walkthrough.md) | `Optimystics/ordao` + `sim31/ordao` (Solidity + TypeScript SDK) | ~1100 | OREC three-phase voting state machine, the `yesWeight > 2x noWeight` passing formula, Respect1155 soulbound transfer revert, orclient SDK v1.4.4, gas costs, security vectors |
 
 ## How to use
 

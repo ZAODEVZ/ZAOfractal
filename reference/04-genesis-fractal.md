@@ -33,11 +33,11 @@ The weekly cadence that ZAO Fractal has now run for **100+ continuous weeks** wa
 
 What ZAO contributed is **longevity** (no other fractal has run weekly this long without pause), **focus** (the first music-and-culture fractal), and **embedding** (the first fractal living inside a full social client - ZAO OS on Farcaster).
 
-Dan SingJoy - who placed 3rd in Genesis Fractal - went on to found Eden Fractal in May 2022 and later Optimism Fractal in October 2023. He remains the bridge figure between Larimer's theory, the live communities, and ZAO. See [11-key-people.md](/reference/11-key-people).
+Dan SingJoy - who placed 3rd in Genesis Fractal - went on to found Eden Fractal in May 2022 and later Optimism Fractal in October 2023. He remains the bridge figure between Larimer's theory, the live communities, and ZAO. See [11-key-people.md](11-key-people.md).
 
 ## Status today
 
-Concluded. Genesis Fractal was always a 30-week experiment, not a permanent community. Its participants - led by Dan SingJoy - rolled into Eden Fractal in May 2022, which is the same community-thread that now runs as Eden Fractal Epoch 2 on Base. See [05-eden-fractal.md](/reference/05-eden-fractal).
+Concluded. Genesis Fractal was always a 30-week experiment, not a permanent community. Its participants - led by Dan SingJoy - rolled into Eden Fractal in May 2022, which is the same community-thread that now runs as Eden Fractal Epoch 2 on Base. See [05-eden-fractal.md](05-eden-fractal.md).
 
 ## Sources
 

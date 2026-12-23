@@ -8,20 +8,20 @@ For a complete picture, read in order. Each file is standalone.
 
 | # | File | Topic |
 |---|------|-------|
-| 01 | [fractal-democracy-theory.md](/reference/01-fractal-democracy-theory) | Larimer's *More Equal Animals*, sortition, why Fibonacci |
-| 02 | [fractally-protocol.md](/reference/02-fractally-protocol) | The 2022 Fractally protocol + Respect token concept |
-| 03 | [eden-on-eos.md](/reference/03-eden-on-eos) | First practical implementation, April 2021 |
-| 04 | [genesis-fractal.md](/reference/04-genesis-fractal) | The 30-week 2022 experiment that proved weekly cadence |
+| 01 | [fractal-democracy-theory.md](01-fractal-democracy-theory.md) | Larimer's *More Equal Animals*, sortition, why Fibonacci |
+| 02 | [fractally-protocol.md](02-fractally-protocol.md) | The 2022 Fractally protocol + Respect token concept |
+| 03 | [eden-on-eos.md](03-eden-on-eos.md) | First practical implementation, April 2021 |
+| 04 | [genesis-fractal.md](04-genesis-fractal.md) | The 30-week 2022 experiment that proved weekly cadence |
 | 05 | [eden-fractal.md](05-eden-fractal.md) | The R&D sibling, May 2022-present (EOS to Base) |
-| 06 | [optimism-fractal.md](/reference/06-optimism-fractal) | The Ethereum chapter, Oct 2023-Jan 2026 (PAUSED) |
-| 07 | [respect-token-mechanics.md](/reference/07-respect-token-mechanics) | Soulbound, Fibonacci, no decay (ruled 2026-09-26), Gini coefficient |
-| 08 | [ordao-orec-frapps.md](/reference/08-ordao-orec-frapps) | The Optimystics software stack |
+| 06 | [optimism-fractal.md](06-optimism-fractal.md) | The Ethereum chapter, Oct 2023-Jan 2026 (PAUSED) |
+| 07 | [respect-token-mechanics.md](07-respect-token-mechanics.md) | Soulbound, Fibonacci, no decay (ruled 2026-09-26), Gini coefficient |
+| 08 | [ordao-orec-frapps.md](08-ordao-orec-frapps.md) | The Optimystics software stack |
 | 09 | [respect-game-process.md](09-respect-game-process.md) | The weekly meeting, step by step |
 | 10 | [fractal-communities-directory.md](10-fractal-communities-directory.md) | Every known fractal, alive or dormant |
 | 11 | [key-people.md](11-key-people.md) | Larimer, SingJoy, Tadas, Rosmari, Becker, Zaal |
-| 12 | [comparison-vs-traditional-daos.md](/reference/12-comparison-vs-traditional-daos) | Fractal vs token-weighted vs multisig vs quadratic |
+| 12 | [comparison-vs-traditional-daos.md](12-comparison-vs-traditional-daos.md) | Fractal vs token-weighted vs multisig vs quadratic |
 | 13 | [related-experiments.md](13-related-experiments.md) | Fractal Nouns, IYKYK, async-GitHub fractal idea |
-| 14 | [timeline.md](/reference/14-timeline) | Master timeline 2014-2026 |
+| 14 | [timeline.md](14-timeline.md) | Master timeline 2014-2026 |
 | 15 | [sources.md](15-sources.md) | Index of every primary URL |
 
 ## How to use this

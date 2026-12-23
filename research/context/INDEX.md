@@ -6,9 +6,9 @@ Governance frameworks adjacent to fractal democracy that the ZAO Fractal whitepa
 
 | File | Topic | Why it matters for ZAO |
 |------|-------|------------------------|
-| [superchain-ordao-crosschain.md](/research/context/superchain-ordao-crosschain) | Superchain ORDAO + cross-chain fractal governance (ZAO research Doc 184) | The hub-and-spoke pattern for cross-chain Respect coordination. Becomes relevant if/when COC Concertz, FISHBOWLZ, or other ZAO brands need governance interop with ZAO Fractal |
-| [sociocracy-circles-small-teams.md](/research/context/sociocracy-circles-small-teams) | Sociocracy circles for small teams (ZAO research Doc 497) | The non-fractal small-group governance model. Used by some teams as a complement to fractal sessions (rounds, consent-not-consensus, role rotation). Worth knowing for the comparative chapter |
-| [plural-events-deliberation-toolkit.md](/research/context/plural-events-deliberation-toolkit) | Plural events + deliberation toolkit (ZAO research Doc 657) | Tools for deliberation at larger scale (citizens-assembly-style facilitation, polis, deliberation-OS). Where fractal stops being enough |
+| [superchain-ordao-crosschain.md](superchain-ordao-crosschain.md) | Superchain ORDAO + cross-chain fractal governance (ZAO research Doc 184) | The hub-and-spoke pattern for cross-chain Respect coordination. Becomes relevant if/when COC Concertz, FISHBOWLZ, or other ZAO brands need governance interop with ZAO Fractal |
+| [sociocracy-circles-small-teams.md](sociocracy-circles-small-teams.md) | Sociocracy circles for small teams (ZAO research Doc 497) | The non-fractal small-group governance model. Used by some teams as a complement to fractal sessions (rounds, consent-not-consensus, role rotation). Worth knowing for the comparative chapter |
+| [plural-events-deliberation-toolkit.md](plural-events-deliberation-toolkit.md) | Plural events + deliberation toolkit (ZAO research Doc 657) | Tools for deliberation at larger scale (citizens-assembly-style facilitation, polis, deliberation-OS). Where fractal stops being enough |
 
 ## How to use
 

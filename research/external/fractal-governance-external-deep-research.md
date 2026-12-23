@@ -290,7 +290,7 @@ Finally, some live apps - especially `zao.frapps.xyz` and `respectgame.app` - ar
 - Doc 703 - ZAO Fractal current state
 - Doc 704 - Eden Creators media ecosystem
 - Doc 109 - Optimystics tooling (the orclient v1.4.4 + respectgame.app status this report corroborates)
-- Doc 058 - Respect token deep dive (candidate for the Fractally round-one curve note)
+- [Doc 058](../primary-sources/respect-deep-dive.md) - Respect token deep dive (candidate for the Fractally round-one curve note)
 
 ## Next Actions
 
