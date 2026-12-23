@@ -74,19 +74,20 @@ function call() {
   };
 }
 
-async function openPage({ time, room, id, name, host = false }) {
+async function openPage({ time, room, id, name, host = false, devices, load = true, before }) {
   const els = {};
   const $ = (i) => (els[i] ??= element());
   let tag;
   const document = { getElementById: $, createElement: element, querySelector: () => null, activeElement: null, head: { append: (s) => (tag = s) } };
   const window = { ethereum: { request: async ({ method }) => (method === 'eth_requestAccounts' ? ['0x' + '1'.repeat(40)] : '0xsynthetic') } };
-  const location = { hash: host ? '' : `#room=${ROOM}&invite=a.b.c`, host: 'example.test', origin: 'https://example.test' };
+  const location = { hash: host ? '' : `#room=${ROOM}&invite=a.b.c`, host: 'example.test', origin: 'https://example.test', reloads: 0, reload: () => location.reloads++ };
   const fetch = async (_url, init) => ({
     ok: true,
     json: async () => (JSON.parse(init.body).mode === 'status' ? { configured: true } : { appId: 'test-app', jwt: 'x.y.z', invite: 'a.b.c' }),
   });
-  await run(document, window, location, { clipboard: {} }, fetch, time.setTimeout, time.clearTimeout, time.setInterval, time.Date);
+  await run(document, window, location, { clipboard: {}, mediaDevices: devices }, fetch, time.setTimeout, time.clearTimeout, time.setInterval, time.Date);
   $('fr-name').value = name;
+  await before?.($);
   $(host ? 'fr-host-go' : 'fr-join-group').fire('click');
   for (let i = 0; i < 5; i++) await tick();
 
@@ -98,17 +99,23 @@ async function openPage({ time, room, id, name, host = false }) {
     getRoomsInfo: async () => ({ rooms: [{ isMainRoom: true, participants: room.members.slice() }] }),
     dispose: () => room.apis.delete(id),
   };
-  window.JitsiMeetExternalAPI = function () { return api; };
+  let built = 0;
+  window.JitsiMeetExternalAPI = function () { built++; return api; };
   room.members.push({ id, displayName: name || (host ? 'Host' : 'Guest'), role: host ? 'moderator' : 'participant' });
   room.apis.set(id, api);
-  tag.onload();
-  api.emit('videoConferenceJoined');
-  for (const other of room.apis.values()) if (other !== api) other.emit('participantJoined');
-  await tick();
+  if (load) {
+    tag.onload();
+    api.emit('videoConferenceJoined');
+    for (const other of room.apis.values()) if (other !== api) other.emit('participantJoined');
+    await tick();
+  }
 
   return {
     $,
     api,
+    tag,
+    location,
+    built: () => built,
     order: () => $('fr-order').children.map((li) => li.children[0].children[1].textContent),
     ranks: () => $('fr-ranks').children.map((li) => li.children[1].textContent),
     rankDown: (i) => $('fr-ranks').children[i].children[3].fire('click'),
@@ -171,5 +178,120 @@ for (const host of [true, false]) {
     assert.equal(page.$('fr-controls').hidden, true);
     assert.match(page.$('fr-newtab').href, /^https:\/\/meet\.jit\.si\/zao-fractal-g/);
     assert.equal(room.apis.size, 0, 'the dead call is disposed');
+  });
+}
+
+/** getUserMedia that resolves only when the test says so. */
+function camera() {
+  const asks = [];
+  return {
+    asks,
+    getUserMedia: () => new Promise((resolve) => asks.push(() => {
+      const track = { enabled: true, stopped: false, stop: () => (track.stopped = true) };
+      const stream = { track, getTracks: () => [track], getAudioTracks: () => [track], getVideoTracks: () => [track] };
+      resolve(stream);
+      return stream;
+    })),
+  };
+}
+
+test('a camera check that finishes after joining is stopped and never attached', async () => {
+  const devices = camera();
+  const page = await openPage({ time: clock(), room: call(), id: 'g1', name: 'Bo', devices, before: ($) => void $('fr-cam-check').fire('click') });
+  const stream = devices.asks[0]();
+  await tick();
+  assert.equal(stream.track.stopped, true);
+  assert.equal(page.$('fr-cam').srcObject ?? null, null);
+});
+
+test('overlapping camera checks: only the newest stream stays live, and joining stops it', async () => {
+  const devices = camera();
+  let first, second;
+  await openPage({
+    time: clock(), room: call(), id: 'g1', name: 'Bo', devices,
+    before: async ($) => {
+      $('fr-cam-check').fire('click');
+      $('fr-cam-check').fire('click');
+      second = devices.asks[1]();
+      await tick();
+      first = devices.asks[0]();
+      await tick();
+      assert.equal(first.track.stopped, true, 'the older stream is discarded');
+      assert.equal(second.track.stopped, false);
+      assert.equal($('fr-cam').srcObject, second);
+    },
+  });
+  assert.equal(second.track.stopped, true);
+});
+
+for (const late of ['onload', 'onerror']) {
+  test(`after the 20 second fallback, a late ${late} changes nothing`, async () => {
+    const time = clock();
+    const room = call();
+    const page = await openPage({ time, room, id: 'g1', name: 'Bo', load: false });
+    await time.advance(21_000);
+    const why = page.$('fr-fallback-why').textContent;
+    assert.match(why, /did not connect within 20 seconds/);
+    room.apis.delete('g1');
+    page.tag[late]();
+    await tick();
+    assert.equal(page.$('fr-fallback-why').textContent, why);
+    assert.equal(page.built(), 0, 'no embedded call is made after the fallback');
+  });
+}
+
+test('a fatal error before joining keeps its own message', async () => {
+  const time = clock();
+  const page = await openPage({ time, room: call(), id: 'g1', name: 'Bo', load: false });
+  page.tag.onload();
+  page.api.emit('errorOccurred', { error: { isFatal: true } });
+  await time.advance(25_000);
+  assert.match(page.$('fr-fallback-why').textContent, /^The video stopped\./);
+});
+
+test('an older participant list that answers late is ignored', async () => {
+  const time = clock();
+  const room = call();
+  const host = await openPage({ time, room, id: 'h1', name: 'Ann', host: true });
+  const guest = await openPage({ time, room, id: 'g1', name: 'Bo' });
+  for (const page of [host, guest]) {
+    const asks = [];
+    page.api.getRoomsInfo = () => new Promise((resolve) => asks.push((list) => resolve({ rooms: [{ isMainRoom: true, participants: list }] })));
+    const two = room.members.slice(0, 2);
+    const three = [...two, { id: 'g2', displayName: 'Cy', role: 'participant' }];
+    page.api.emit('participantJoined'); // older ask
+    page.api.emit('participantJoined'); // newer ask
+    asks[1](three);
+    await tick();
+    asks[0](two);
+    await tick();
+  }
+  await time.advance(5_000);
+  assert.deepEqual(host.order(), ['Ann', 'Bo', 'Cy']);
+  assert.deepEqual(guest.order(), ['Ann', 'Bo', 'Cy']);
+});
+
+test('a participant list that answers after the fallback does not replace the typed names', async () => {
+  const time = clock();
+  const page = await openPage({ time, room: call(), id: 'h1', name: 'Ann', host: true });
+  let answer;
+  page.api.getRoomsInfo = () => new Promise((resolve) => (answer = resolve));
+  page.api.emit('participantJoined');
+  page.api.emit('errorOccurred', { error: { isFatal: true } });
+  answer({ rooms: [{ isMainRoom: true, participants: [{ id: 'x', displayName: 'Stale' }] }] });
+  await tick();
+  assert.deepEqual(page.order(), ['Ann']);
+});
+
+for (const host of [true, false]) {
+  test(`after a mid-call video failure, ${host ? 'the host is not' : 'a guest is'} offered a reload to rejoin`, async () => {
+    const page = await openPage({ time: clock(), room: call(), id: 'p1', name: 'Ann', host });
+    page.$('fr-rejoin').hidden = true; // as in the markup
+    page.api.emit('errorOccurred', { error: { isFatal: true } });
+    assert.equal(page.$('fr-rejoin').hidden, host);
+    if (!host) {
+      page.$('fr-rejoin').fire('click');
+      assert.equal(page.location.reloads, 1);
+    }
   });
 }

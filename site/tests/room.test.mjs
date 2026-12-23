@@ -64,6 +64,30 @@ test('people joining or leaving keep the ranking order of those still here', () 
   assert.deepEqual(s.rank.map((i) => s.names[i]), ['A', 'B', 'D']);
 });
 
+test('when the current speaker leaves, the position is kept instead of jumping to the first', () => {
+  const ids = (list) => list.map((x) => ({ id: x, name: x }));
+  let s = goTo(setNames(initialState([]), ids(['A', 'B', 'C', 'D'])), 1, 2);
+  s = setNames(s, ids(['A', 'B', 'D']));
+  assert.equal(s.who, 2);
+  assert.equal(s.names[s.who], 'D');
+  s = setNames(s, ids(['A', 'B']));
+  assert.equal(s.who, 1, 'clamped to the list length');
+});
+
+test('editing a typed name keeps the speaker and the ranking where they were', () => {
+  let s = goTo(initialState(['Al', 'Bo', 'Cy', 'Di']), 1, 2);
+  s = moveRank(s, 2, -1); // Cy second
+  s = setNames(s, ['Al', 'Bo', 'Cyn', 'Di']);
+  assert.equal(s.who, 2);
+  assert.deepEqual(s.rank.map((i) => s.names[i]), ['Al', 'Cyn', 'Bo', 'Di']);
+});
+
+test('a long name cut at a space is still clean, so guests accept it', () => {
+  const [name] = cleanNames(['a'.repeat(39) + ' bcd']);
+  assert.equal(name, 'a'.repeat(39));
+  assert.notEqual(decodeState(encodeState(initialState(['a'.repeat(39) + ' bcd']))), null);
+});
+
 test('names are cleaned', () => {
   assert.deepEqual(cleanNames(['  Ann ', '', '<x>', 'y'.repeat(60)]), ['Ann', 'x', 'y'.repeat(40)]);
 });

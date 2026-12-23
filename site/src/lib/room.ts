@@ -32,7 +32,7 @@ export function stageMs(stage: Stage): number {
 export function cleanNames(list: string[]): string[] {
   const out: string[] = [];
   for (const n of list) {
-    const s = String(n ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40);
+    const s = String(n ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 40).trimEnd();
     if (s && out.length < MAX_PEOPLE) out.push(s);
   }
   return out;
@@ -116,11 +116,17 @@ export function setNames(s: RoomState, people: (string | { id: string; name: str
     if (typeof p !== 'string') given.push(p.id);
   }
   const typed = given.length !== n.length;
+  // One line edited by hand is the same person renamed: nothing moves.
+  if (typed && n.length === s.names.length && n.filter((x, i) => x !== s.names[i]).length <= 1) {
+    return bump(s, { names: n, ids: nameKeys(n) });
+  }
   const ids = typed ? nameKeys(n) : given;
   const old = !typed && s.ids ? s.ids : nameKeys(s.names);
   const kept = s.rank.map((i) => old[i]).filter((x) => ids.includes(x));
   const order = [...kept, ...ids.filter((x) => !kept.includes(x))];
-  const who = Math.max(0, ids.indexOf(old[s.who]));
+  // If the speaker left, keep their place in the order rather than going back to the first person.
+  const at = ids.indexOf(old[s.who]);
+  const who = at >= 0 ? at : Math.max(0, Math.min(s.who, ids.length - 1));
   return bump(s, { names: n, ids, rank: order.map((x) => ids.indexOf(x)), who });
 }
 
