@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+interface Vote { voter: string; vote: string; weight: number; at: string; tx: string; propId: string }
+interface Proposal { propId: string; votes: Omit<Vote, 'propId'>[] }
+let votes: Vote[] = [];
+let pulledAt = '';
+try {
+  const snapshot = JSON.parse(await fs.readFile(path.resolve('../data/orec-proposals.json'), 'utf-8')) as { pulledAt: string; proposals: Proposal[] };
+  pulledAt = snapshot.pulledAt;
+  votes = snapshot.proposals.flatMap((proposal) => proposal.votes.map((vote) => ({ ...vote, propId: proposal.propId })))
+    .sort((a, b) => b.at.localeCompare(a.at));
+} catch { votes = []; }
+const fmt = (n: number) => n.toLocaleString('en-US');
+const short = (address: string) => `${address.slice(0, 6)}...${address.slice(-4)}`;
+---
+<BaseLayout membersOnly={false} title="Votes" description="Recent public votes on the OREC governance contract, from committed Optimism snapshots.">
+  <p class="eyebrow">ONCHAIN GOVERNANCE</p>
+  <h1>Votes</h1>
+  <p class="muted">Public OREC vote events, newest first. Wallet addresses are shortened. Snapshot as of {pulledAt.slice(0, 10) || 'date unavailable'}.</p>
+  {votes.length ? (
+    <ol class="vote-list">
+      {votes.map((vote) => (
+        <li>
+          <div><strong class={vote.vote.toLowerCase()}>{vote.vote}</strong><span> · {fmt(vote.weight)} OG Respect</span></div>
+          <p><code>{short(vote.voter)}</code> voted on proposal <code>{short(vote.propId)}</code></p>
+          <a href={`https://optimism.blockscout.com/tx/${vote.tx}`} target="_blank" rel="noopener noreferrer">{vote.at.slice(0, 10)} · View transaction</a>
+        </li>
+      ))}
+    </ol>
+  ) : <p>Vote snapshot not found. Build it with <code>node scripts/pull-data.mjs</code>.</p>}
+</BaseLayout>
+
+<style>
+  .eyebrow { color: var(--cyan); font-size: 0.72rem; letter-spacing: 0.12em; font-weight: 700; }
+  .vote-list { list-style: none; padding: 0; margin: 1.5rem 0; }
+  .vote-list li { margin: 0 0 0.75rem; padding: 1rem; background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); }
+  .vote-list p { margin: 0.45rem 0; color: var(--text-muted); overflow-wrap: anywhere; }
+  .vote-list a { font-size: 0.85rem; }
+  .yes { color: var(--gold); }
+  .no { color: var(--text-muted); }
+</style>

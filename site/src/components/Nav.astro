@@ -12,6 +12,14 @@ const links = [
   { href: '/bibliography', label: 'Bibliography' },
   { href: '/resources', label: 'Resources' },
 ];
+const publicLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/runs', label: 'Runs' },
+  { href: '/ranks', label: 'Ranks' },
+  { href: '/votes', label: 'Votes' },
+  { href: '/#docs', label: 'Docs' },
+  { href: '/#join', label: 'Join' },
+];
 ---
 <header class="site-nav">
   <div class="nav-inner">
@@ -31,6 +39,11 @@ const links = [
       </button>
       <div class="members-only"><MobileNav /></div>
     </div>
+    <nav class="public-nav" aria-label="Main navigation">
+      {publicLinks.map(l => (
+        <a href={l.href} class={isActive(l.href) ? 'active' : ''}>{l.label}</a>
+      ))}
+    </nav>
   </div>
 </header>
 
@@ -84,12 +97,25 @@ const links = [
     align-items: center;
     gap: 0.5rem;
   }
+  .public-nav {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.25rem 0.7rem;
+    display: flex;
+    justify-content: center;
+    gap: clamp(0.8rem, 3vw, 2rem);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .public-nav a { color: var(--text-muted); border: none; font-size: 0.9rem; }
+  .public-nav a:hover, .public-nav a.active { color: var(--gold); }
   .connect-short { display: none; }
   @media (max-width: 720px) {
     .connect-long { display: none; }
     .connect-short { display: inline; }
-    .nav-inner { padding: 0.7rem 0.85rem; gap: 0.6rem; }
+    .nav-inner { padding: 0.7rem 0.85rem 0.4rem; gap: 0.6rem; }
     .desktop-nav { display: none; }
     .nav-right { gap: 0.4rem; }
+    .public-nav { justify-content: flex-start; padding: 0 0.85rem 0.65rem; gap: 1.2rem; }
   }
 </style>

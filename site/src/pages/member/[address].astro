@@ -34,10 +34,10 @@ const title = member.name ?? `${member.address.slice(0, 6)}...${member.address.s
       <span class="num">{member.isOgTreasury ? '-' : fmt(member.ogRespect)}</span>
       <span class="label">OG Respect<br />fractals 1 to 73</span>
     </a>
-    <div class="tile">
+    <a class="tile" href={blockscout(member.address)} target="_blank" rel="noopener noreferrer">
       <span class="num">{fmt(member.zorRespect + member.ogRespect)}</span>
       <span class="label">Total held</span>
-    </div>
+    </a>
   </div>
   <p class="muted">
     Held balances on OP Mainnet, as of the snapshot pulled {snap.pulledAt.slice(0, 10)}. Each number links to Blockscout.
@@ -50,20 +50,6 @@ const title = member.name ?? `${member.address.slice(0, 6)}...${member.address.s
     </p>
   )}
 </BaseLayout>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((b) => {
-    b.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(b.dataset.copy ?? '');
-        b.textContent = 'Copied';
-        setTimeout(() => (b.textContent = 'Copy'), 1500);
-      } catch {
-        b.textContent = 'Select and copy';
-      }
-    });
-  });
-</script>
 
 <style>
   .wallet {
