@@ -34,15 +34,15 @@ try {
   ).sort((a: VoteEvent, b: VoteEvent) => b.at.localeCompare(a.at)).slice(0, 5);
 } catch { recentVotes = []; }
 
-interface RunRow { periodNumber: number; firstAwardAt: string | null; awards: number; respect: number }
+// data/periods.json is written by the same pull as the totals below. The /runs
+// ledger (data/runs.json) can lag it, so the list prints its own date.
+interface RunRow { periodNumber: number; date: string | null; awards: number; respect: number }
 let recentRuns: RunRow[] = [];
+let runsAsOf = '';
 try {
-  const runIndex = JSON.parse(await fs.readFile(path.resolve('../data/runs.json'), 'utf-8'));
-  recentRuns = await Promise.all(runIndex.runs.map(async (row: { file: string }) =>
-    JSON.parse(await fs.readFile(path.resolve('..', row.file), 'utf-8')) as RunRow,
-  ));
-  recentRuns.sort((a, b) => b.periodNumber - a.periodNumber);
-  recentRuns = recentRuns.slice(0, 5);
+  const periodData = JSON.parse(await fs.readFile(path.resolve('../data/periods.json'), 'utf-8'));
+  runsAsOf = new Date(periodData.pulledAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  recentRuns = (periodData.periods as RunRow[]).sort((a, b) => b.periodNumber - a.periodNumber).slice(0, 5);
 } catch { recentRuns = []; }
 
 // Public onchain totals, read at build time from data/summary.json (written by
@@ -102,9 +102,10 @@ const asOf = summary
     <div class="section-heading"><div><p class="eyebrow">RUN HISTORY</p><h2 id="runs-title">Recent sessions onchain</h2></div><a href="/runs">All runs</a></div>
     <ol class="home-list run-strip">
       {recentRuns.map((run) => (
-        <li><a href="/runs"><strong>Period {run.periodNumber}</strong><small>{run.firstAwardAt?.slice(0, 10) ?? 'Date unavailable'}</small></a><span>{fmt(run.awards)} awards</span><strong>{fmt(run.respect)} Respect</strong></li>
+        <li><div><strong>Period {run.periodNumber}</strong><small>{run.date?.slice(0, 10) ?? 'Date unavailable'}</small></div><span>{fmt(run.awards)} awards</span><strong>{fmt(run.respect)} Respect</strong></li>
       ))}
     </ol>
+    <p class="muted small-note">Onchain awards as of {runsAsOf}.</p>
   </section>}
 
   <!-- Newcomer home: everything above the members-only block is public and
@@ -399,7 +400,7 @@ const asOf = summary
   .home-list small { display: block; color: var(--text-muted); margin-top: 0.2rem; }
   .vote-result { color: var(--gold); min-width: 2.6rem; }
   .run-strip li { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .run-strip li > a { display: grid; }
+  .run-strip li > div { display: grid; }
   .small-note { font-size: 0.85rem; margin-bottom: 0; }
   .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
   .quick-links a { display: grid; gap: 0.35rem; padding: 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
