@@ -42,6 +42,9 @@ const short = (h: string) => `${h.slice(0, 10)}...${h.slice(-4)}`;
 const tx = (h: string) => `https://optimistic.etherscan.io/tx/${h}`;
 const totalRespect = runs.reduce((n, r) => n + r.respect, 0);
 const pulledAt = index ? Object.values(index.source)[0]?.pulledAt : null;
+const asOf = pulledAt
+  ? new Date(pulledAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : 'date unavailable';
 ---
 <BaseLayout membersOnly={false} title="Runs" description="Every on-chain run of the weekly Respect Game, one record per period.">
   <h1>Respect Game runs</h1>
@@ -51,7 +54,7 @@ const pulledAt = index ? Object.values(index.source)[0]?.pulledAt : null;
         Each week's game, recorded as a run of the recipe <code>{index.recipe}</code>
         (<a href="https://github.com/ZAODEVZ/ZAOfractal/blob/main/pathways/ZAO.Fractal.RunRespectGame.v1.yaml" target="_blank" rel="noopener noreferrer">pathways/</a>,
         in the Pathways recipe format by DJ Thomson). {index.count} runs on chain, {totalRespect.toLocaleString('en-US')} Respect
-        minted through them. Snapshot pulled {day(pulledAt)}.
+        minted through them. Onchain awards as of {asOf}.
       </p>
       <p class="muted">
         Period is the on-chain period number, not a meeting number. Counts only: no names or wallets.
