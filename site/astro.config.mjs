@@ -10,13 +10,15 @@ import {
 import rehypeContractAddresses from './src/plugins/rehype-contract-addresses.mjs';
 import rehypeCopyButton from './src/plugins/rehype-copy-button.mjs';
 import rehypeExternalLinks from './src/plugins/rehype-external-links.mjs';
+import rehypeMdLinks from './src/plugins/rehype-md-links.mjs';
 
 // The repo lives at github.com/ZAODEVZ/ZAOfractal.
 // Public site at fractal.thezao.com.
 export default defineConfig({
   site: 'https://fractal.thezao.com',
   trailingSlash: 'never',
-  integrations: [sitemap(), pagefind()],
+  // /join is unlisted: keep it out of the sitemap (and out of nav; see pages/join.astro).
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname.replace(/\/$/, '') !== '/join' }), pagefind()],
   // Emit every hoisted <script> as an external /_astro/*.js file instead of
   // inlining it. This lets the Content-Security-Policy in vercel.json use a
   // strict `script-src 'self'` with no 'unsafe-inline' and no per-build hashes
@@ -38,7 +40,7 @@ export default defineConfig({
         transformerMetaHighlight(),
       ],
     },
-    rehypePlugins: [rehypeExternalLinks, rehypeContractAddresses, rehypeCopyButton],
+    rehypePlugins: [rehypeMdLinks, rehypeExternalLinks,rehypeContractAddresses, rehypeCopyButton],
   },
   build: {
     format: 'directory',

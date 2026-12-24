@@ -12,7 +12,7 @@ Read-only review of the current `site/src` code before implementation.
 | 6 | Run-history strip linking to `/runs` | PARTLY | `src/pages/index.astro:143` links the run ledger to `/runs`, but there is no run-history strip on the home page. |
 | 7 | Next-session countdown | NOT DONE | `src/components/Hero.astro:21-23` shows a static Monday 6pm schedule and meeting number, with no countdown. |
 | 8 | Join call to action moved up | ALREADY DONE | `src/components/Hero.astro:25-29` places the always-visible “Join the Discord” call to action directly below the hero intro, before the home-page sections. |
-| 9 | App card | NOT DONE | `src/pages/index.astro:133-224` has no companion app card; `site/src/pages/privacy.astro:4-12` confirms the app exists and describes it, but does not surface it from home. |
+| 9 | App card | NOT DONE | `src/pages/index.astro:133-224` has no companion app card; `src/pages/privacy.astro:4-12` confirms the app exists and describes it, but does not surface it from home. |
 | 10 | Why-it-matters line | ALREADY DONE | `src/components/Hero.astro:16-19` says Respect is a permanent public record of contributions; `src/pages/index.astro:58-60` explains its governance significance. |
 | 11 | Whitepaper row | PARTLY | `src/pages/index.astro:169-177` links a Whitepaper card, but it sits inside the `members-only` block opened at `:133`, so it is not a public home-page row. |
 | 12 | Reference rows | PARTLY | `src/pages/index.astro:147-189` provides Reference and Resources cards, but both are in the `members-only` block opened at `:133`; there are no public reference rows. |
